@@ -18,7 +18,7 @@ public class Doacao {
     public int getIdDoacao(){
         return idDoacao;
     }
-    public Pessoa Doador(){
+    public Pessoa getDoador(){
         return doador;
     }
     public String getDataDoacao(){

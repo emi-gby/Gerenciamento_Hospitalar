@@ -27,7 +27,7 @@ public class Cirurgia {
         this.status = "Agendada";
     }
 
-    public void autorizarCirurgia(BancoDeSangue banco){
+    public void autorizarCirurgia(BancoDeSangue banco) throws EstoqueSangueInsuficienteException{
         if (banco == null) {
             throw new IllegalArgumentException("Banco de Sangue não informado.");
         }
@@ -42,7 +42,7 @@ public class Cirurgia {
         status = "Autorizada";
     }
 
-    public void concluirCirurgia(BancoDeSangue banco){
+    public void concluirCirurgia(BancoDeSangue banco) throws EstoqueSangueInsuficienteException{
         if (status.equals("Não autorizada")) {
             throw new IllegalStateException("Cirurgia não autorizada não pode ser concluida.");
         }
@@ -88,5 +88,13 @@ public class Cirurgia {
     public void setEmergencia(boolean emergencia) {isEmergencia = emergencia;}
 
     public String getStatus() {return status;}
+
+    public void restaurarStatus(String status) {
+    if (!status.equals("Agendada") && !status.equals("Autorizada")
+            && !status.equals("Não autorizada") && !status.equals("Concluida")) {
+        throw new IllegalArgumentException("Status inválido.");
+    }
+    this.status = status;
+}
 
 }
