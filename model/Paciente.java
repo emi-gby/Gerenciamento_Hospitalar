@@ -13,7 +13,7 @@ public class Paciente extends Pessoa{
     }
 
     // Cadastro de Emergência
-    public Paciente(String nome, String cpf, String tipoSanguineo, Prontuario prontuario) {
+    public Paciente(String nome, String cpf , String dataNascimento, String telefone, String tipoSanguineo, Prontuario prontuario) {
         super(nome, cpf, dataNascimento, telefone, tipoSanguineo);
         this.convenio = "Sem convẽnio"; // valor default para caso de cadastro de emergencia
         this.prontuario = prontuario;

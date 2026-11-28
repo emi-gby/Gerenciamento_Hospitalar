@@ -23,8 +23,8 @@ public abstract class Funcionario extends Pessoa implements security.Autenticave
     @Override
     public void alterarSenha(String senhaAntiga, String novaSenha) {
         if (this.senha == null || !this.senha.equals(senhaAntiga)) {
-            throw new IllegalArgumentException("Senha antiga incorreta.")
-        } else if (senhaNova == null || senhaNova.isBlank()){
+            throw new IllegalArgumentException("Senha antiga incorreta.");
+        } else if (novaSenha == null || novaSenha.isBlank()){
             throw new IllegalArgumentException("Nova senha inválida.");
         } else {
             this.senha = novaSenha;
@@ -52,6 +52,6 @@ public abstract class Funcionario extends Pessoa implements security.Autenticave
 
     public void setLogin(String login) {this.login = login;}
 
-    public void getSenhaParaPersistencia() {return senha;}
+    public String getSenhaParaPersistencia() {return senha;}
 
 }
