@@ -44,9 +44,9 @@ public class HospitalService {
     public void carregarDados() {
         funcionarios = arquivoManager.carregarFuncionarios();
         pacientes = arquivoManager.carregarPacientes();
-        bancoDeSangue = arquivoManager.carregarBancoDeSangue();
-        consultas = arquivoManager.carregarConsultas();
-        cirurgias = arquivoManager.carregarCirurgias();
+        consultas = arquivoManager.carregarConsultas(pacientes, funcionarios);
+        cirurgias = arquivoManager.carregarCirurgias(pacientes, funcionarios);
+        bancoDeSangue = arquivoManager.carregarBancoDeSangue(pacientes, funcionarios);
 
         atualizarContadoresId();
     }
