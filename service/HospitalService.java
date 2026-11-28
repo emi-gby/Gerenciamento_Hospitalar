@@ -2,8 +2,8 @@ package service;
 
 import exception.EstoqueSangueInsuficienteException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import model.Administrador;
 import model.BancoDeSangue;
 import model.Cirurgia;
@@ -55,7 +55,7 @@ public class HospitalService {
         // recalcula os contadores de id a partir dos maiores valores de id dos dados
         int maxProntuario = 0;
         for (Paciente p : pacientes) {
-            if(p != null && p.getProntuario().getIdProntuario() > maxProntuario) {
+            if(p != null && p.getProntuario() != null && p.getProntuario().getIdProntuario() > maxProntuario) {
                 maxProntuario = p.getProntuario().getIdProntuario();
             }
         }
@@ -344,8 +344,8 @@ public class HospitalService {
         List<Consulta> medicoConsultas = new ArrayList<>();
 
         for (Consulta consulta : consultas) {
-            if (consulta != && medico != null &&
-                    medico.getMatricula().equals(consulta.getMedico().getMatricula()) {
+            if (consulta != null && medico != null &&
+                    medico.getMatricula().equals(consulta.getMedico().getMatricula())) {
                 medicoConsultas.add(consulta);
             }
         }
