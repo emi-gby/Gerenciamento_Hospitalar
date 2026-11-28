@@ -1,3 +1,7 @@
+out/
+bin/
+*.class
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

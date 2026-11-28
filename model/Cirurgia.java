@@ -89,4 +89,12 @@ public class Cirurgia {
 
     public String getStatus() {return status;}
 
+    public void restaurarStatus(String status) {
+    if (!status.equals("Agendada") && !status.equals("Autorizada")
+            && !status.equals("Não autorizada") && !status.equals("Concluida")) {
+        throw new IllegalArgumentException("Status inválido.");
+    }
+    this.status = status;
+}
+
 }

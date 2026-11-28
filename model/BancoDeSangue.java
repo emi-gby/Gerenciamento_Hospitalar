@@ -67,4 +67,9 @@ public class BancoDeSangue{
     public List<Doacao> getHistoricoDoacoes(){
         return Collections.unmodifiableList(historicoDoacoes);
     }
+
+    public void restaurar(Map<String, Integer> estoque, List<Doacao> doacoes) {
+    this.estoqueSangue = new HashMap<>(estoque);
+    this.historicoDoacoes = new ArrayList<>(doacoes);
+}
 }
