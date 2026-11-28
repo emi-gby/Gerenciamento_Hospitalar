@@ -37,9 +37,6 @@ public class ArquivoManager {
     private static final String QUEBRA = "\\n";
     private static final String SEPARADOR_LISTA_REGEX = "\\|";
 
-    // Metodos = salvar e carregar
-    // Metodos para Funcionarios já implementados
-    // Falta : Concluir metodos para consultas e Implementar métodos para consultas / pacientes / banco de sangue
     
     //Métodos auxiliares:
     public void escreverLinhas(String caminho, List<String> linhas){
@@ -249,15 +246,6 @@ public class ArquivoManager {
         }
         return cirurgias;
     }
-
-    // Mesma lógica de funcionarios vale para cirurgias / consultas / pacientes / banco de sangue
-    // Salvar dados no arquivos com base nos atributos especificos de cada classe
-    // Carregar dados dos arquivos usando a mesma ideia de salvar com base nos atributos especificos
-    // Dica para quando for carregar os dados: particionar a String usando "String[] partes = linha.split(SEPARADOR, -1);"
-    // cada elemento da lista de String será um atributo da classe :)
-
-    // !! Quando for carregar ou salvar dados de 'pacientes', salve também junto com os dados referentes
-    // aos atributos de Prontuario
 
     //Funcionários:
     public void salvarFuncionarios(List<Funcionario> funcionarios) {
