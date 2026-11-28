@@ -42,4 +42,11 @@ public class Consulta {
     public Medico getMedico() {return medico;}
 
     public String getStatus() {return status;}
+        
+    public void restaurarStatus(String status) {
+    if (!status.equals("Agendada") && !status.equals("Concluida") && !status.equals("Cancelada")) {
+        throw new IllegalArgumentException("Status inválido.");
+    }
+    this.status = status;
+}
 }

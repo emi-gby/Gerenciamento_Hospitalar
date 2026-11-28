@@ -62,4 +62,8 @@ public class Prontuario{
     public List<String> getAlergias() {
         return alergias;
     }
+    // recoloca um registro já pronto, vindo do arquivo
+    public void restaurarRegistro(String texto) {
+        historicoRegistros.add(texto);
+    }
 }
