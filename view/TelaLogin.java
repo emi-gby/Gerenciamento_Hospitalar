@@ -5,20 +5,14 @@ import model.Funcionario;
 import model.Recepcionista;
 import model.Medico;
 import model.Administrador;
+import ui.UIConfig;
+import ui.UITheme;
+
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 
 public class TelaLogin extends JFrame{
-    private static final Color COR_FUNDO = new Color(241, 245, 249);
-    private static final Color COR_CARD = Color.WHITE;
-    private static final Color COR_PRIMARIA = new Color(15, 118, 110);
-    private static final Color COR_TEXTO = new Color(12, 18, 26);
-    private static final Color COR_SUBTEXTO = new Color(100, 116, 139);
-    private static final Color COR_BORDA = new Color(203, 213, 225);
-    private static final Color COR_ERRO = new Color(227, 17, 17);
-
-    private static final String LABEL_FONTE = "SansSerif";
 
     private final HospitalService hospitalService;
     private final JTextField txtLogin = new JTextField(18);
@@ -33,34 +27,37 @@ public class TelaLogin extends JFrame{
     }
 
     private void configurarJanela() {
-        setTitle("Sistema de Gestão Hospitalar");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(460, 490);
-        setLocationRelativeTo(null);
-        setResizable(false);
+        UIConfig.configurarJanela(this,"Sistema de Gestão Hospitalar",
+                UITheme.LOGIN_WIDTH, UITheme.LOGIN_HEIGHT);
     }
 
     private void montarLayout() {
         JPanel fundo = new JPanel(new GridBagLayout());
-        fundo.setBackground(COR_FUNDO);
+        fundo.setBackground(UITheme.COR_FUNDO);
         fundo.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 24));
 
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(COR_CARD);
+        card.setBackground(UITheme.COR_CARD);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(COR_BORDA, 1, true),
+                BorderFactory.createLineBorder(UITheme.COR_BORDA, 1, true),
                 BorderFactory.createEmptyBorder(28, 32, 28, 32)
         ));
 
-        JLabel lblBadge = criarLabel("PORTAL CLÍNICO", LABEL_FONTE, Font.BOLD,
-                11, COR_PRIMARIA);
+        JLabel lblBadge = UIConfig.criarLabel("PORTAL CLÍNICO", UITheme.LABEL_FONTE, Font.BOLD,
+                11, UITheme.COR_PRIMARIA);
+        lblBadge.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblTitulo = criarLabel("Acesso ao Sistema",LABEL_FONTE, Font.BOLD,
-                22, COR_TEXTO);
 
-        JLabel lblSubtitulo = criarLabel("Informe suas credenciais para continuar", LABEL_FONTE,
-                Font.PLAIN, 12, COR_SUBTEXTO);
+        JLabel lblTitulo = UIConfig.criarLabel("Acesso ao Sistema",UITheme.LABEL_FONTE, Font.BOLD,
+                22, UITheme.COR_TEXTO);
+        lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+
+        JLabel lblSubtitulo = UIConfig.criarLabel("Informe suas credenciais para continuar", UITheme.LABEL_FONTE,
+                Font.PLAIN, 12, UITheme.COR_SUBTEXTO);
+        lblSubtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+
 
         card.add(lblBadge);
         card.add(Box.createVerticalStrut(4));
@@ -70,7 +67,8 @@ public class TelaLogin extends JFrame{
         card.add(Box.createVerticalStrut(22));
 
         // Campo Login
-        JLabel lblLogin = criarLabel("Login", LABEL_FONTE, Font.BOLD, 12, COR_TEXTO);
+        JLabel lblLogin = UIConfig.criarLabel("Login", UITheme.LABEL_FONTE, Font.BOLD, 12, UITheme.COR_TEXTO);
+        lblLogin.setAlignmentX(Component.LEFT_ALIGNMENT);
         customizarCampoTexto(txtLogin);
         card.add(lblLogin);
         card.add(Box.createVerticalStrut(6));
@@ -78,7 +76,8 @@ public class TelaLogin extends JFrame{
         card.add(Box.createVerticalStrut(14));
 
         // Campo Senha
-        JLabel lblSenha = criarLabel("Senha", LABEL_FONTE, Font.BOLD, 12, COR_TEXTO);
+        JLabel lblSenha = UIConfig.criarLabel("Senha", UITheme.LABEL_FONTE, Font.BOLD, 12, UITheme.COR_TEXTO);
+        lblSenha.setAlignmentX(Component.LEFT_ALIGNMENT);
         customizarCampoTexto(txtSenha);
         card.add(lblSenha);
         card.add(Box.createVerticalStrut(6));
@@ -86,14 +85,15 @@ public class TelaLogin extends JFrame{
         card.add(Box.createVerticalStrut(8));
 
         // Mensagem de erro
-        lblFeedback = criarLabel(" ", LABEL_FONTE, Font.PLAIN, 12, COR_ERRO);
+        lblFeedback = UIConfig.criarLabel(" ", UITheme.LABEL_FONTE, Font.PLAIN, 12, UITheme.COR_ERRO);
+        lblFeedback.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(lblFeedback);
         card.add(Box.createVerticalStrut(12));
 
         // Botão principal
         btnEntrar.setFont(new Font("SansSerif", Font.BOLD, 14));
         btnEntrar.setForeground(Color.WHITE);
-        btnEntrar.setBackground(COR_PRIMARIA);
+        btnEntrar.setBackground(UITheme.COR_PRIMARIA);
         btnEntrar.setFocusPainted(false);
         btnEntrar.setBorderPainted(false);
         btnEntrar.setOpaque(true);
@@ -155,24 +155,16 @@ public class TelaLogin extends JFrame{
         }
     }
 
-    private JLabel criarLabel(String texto, String nomeFonte, int estiloFonte,
-                              int tamanhoFonte, Color cor) {
-        JLabel label = new JLabel(texto);
-        label.setFont(new Font(nomeFonte, estiloFonte, tamanhoFonte));
-        label.setForeground(cor);
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return label;
-    }
 
     private void customizarCampoTexto(JTextField campo) {
-        campo.setFont(new Font(LABEL_FONTE, Font.PLAIN, 14));
-        campo.setForeground(COR_TEXTO);
+        campo.setFont(new Font(UITheme.LABEL_FONTE, Font.PLAIN, 14));
+        campo.setForeground(UITheme.COR_TEXTO);
         campo.setBackground(Color.WHITE);
         campo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         campo.setPreferredSize(new Dimension(320, 38));
         campo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        Border bordaExterna = BorderFactory.createLineBorder(COR_BORDA, 1, true);
+        Border bordaExterna = BorderFactory.createLineBorder(UITheme.COR_BORDA, 1, true);
         Border paddingInterno = BorderFactory.createEmptyBorder(6, 10, 6, 10);
         campo.setBorder(BorderFactory.createCompoundBorder(bordaExterna, paddingInterno));
     }
