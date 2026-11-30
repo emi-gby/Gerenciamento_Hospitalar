@@ -4,7 +4,7 @@ import java.awt.*;
 
 public class UITheme {
     public static final Color COR_FUNDO = new Color(241, 245, 249);
-    public static final Color COR_CARD = Color.WHITE;
+    public static final Color COR_CARD = new Color(253, 250, 244);
     public static final Color COR_PRIMARIA = new Color(15, 118, 110);
     public static final Color COR_TEXTO = new Color(12, 18, 26);
     public static final Color COR_SUBTEXTO = new Color(100, 116, 139);
@@ -17,8 +17,8 @@ public class UITheme {
     public static final int LOGIN_WIDTH = 460;
     public static final int LOGIN_HEIGHT = 490;
 
-    public static final int TELA_PADRAO_WIDTH = 980;
-    public static final int TELA_PADRAO_HEIGHT = 660;
+    public static final int TELA_PADRAO_WIDTH = 1120;
+    public static final int TELA_PADRAO_HEIGHT = 720;
 
     public static final int ABA_BORDER_HGAP = 12;
     public static final int ABA_BORDER_YGAP = 12;

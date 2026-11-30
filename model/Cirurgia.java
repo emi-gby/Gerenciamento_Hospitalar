@@ -50,13 +50,23 @@ public class Cirurgia {
             throw new IllegalStateException("Cirurgia precisa de autorização.");
         }
         if (status.equals("Concluida")) {
-            throw new IllegalStateException("Cirurgia já concluida.");
+            throw new IllegalStateException("Cirurgia já está concluida.");
         }
         if (banco == null) {
             throw new IllegalArgumentException("Banco de Sangue não informado.");
         }
         banco.consumirBolsas(paciente.getTipoSanguineo(), bolsasSangueNecessarias);
         status = "Concluida";
+    }
+
+    public void cancelarCirurgia(){
+        if (status.equals("Concluida")) {
+            throw new IllegalStateException("Cirurgia concluida não pode ser cancelada.");
+        }
+        if (status.equals("Cancelada")) {
+            throw new IllegalStateException("Consulta já está cancelada.");
+        }
+        status = "Cancelada";
     }
 
     public int getIdCirurgia() {return idCirurgia;}

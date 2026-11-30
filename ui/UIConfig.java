@@ -135,7 +135,7 @@ public class UIConfig {
         painel.setBackground(UITheme.COR_CARD);
         painel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.COR_BORDA, 1, true),
-                BorderFactory.createEmptyBorder(12, 14, 12, 14)
+                BorderFactory.createEmptyBorder(12, 14, 10, 14)
         ));
         return painel;
     }
@@ -145,7 +145,7 @@ public class UIConfig {
         btn.setForeground(Color.WHITE);
         btn.setBackground(UITheme.COR_PRIMARIA);
         btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
+        //btn.setBorderPainted(false);
         btn.setOpaque(true);
         btn.setPreferredSize(new Dimension(largura, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -156,7 +156,7 @@ public class UIConfig {
         btn.setForeground(UITheme.COR_TEXTO);
         btn.setBackground(UITheme.COR_FUNDO);
         btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(140, 34));
+        btn.setPreferredSize(new Dimension(140, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
@@ -165,10 +165,22 @@ public class UIConfig {
         btn.setForeground(Color.WHITE);
         btn.setBackground(UITheme.COR_PERIGO);
         btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
+        //btn.setBorderPainted(false);
         btn.setOpaque(true);
-        btn.setPreferredSize(new Dimension(230, 34));
+        btn.setPreferredSize(new Dimension(150, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
+    public static boolean confirmarAcaoBotaoPerigo(Component componente, String mensagem, String titulo) {
+        int resposta = JOptionPane.showConfirmDialog(
+                componente,
+                mensagem,
+                titulo,
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        return resposta == JOptionPane.YES_OPTION;
     }
 
     public static void customizarTabela(JTable tabela) {
