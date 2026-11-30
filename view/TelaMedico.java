@@ -68,7 +68,7 @@ public class TelaMedico extends JFrame {
         frame.setBackground(UITheme.COR_FUNDO);
         frame.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        frame.add(criarHeader(), BorderLayout.NORTH);
+        frame.add(UIConfig.criarHeader(this, medico, hospitalService), BorderLayout.NORTH);
 
         // ABAS
         JTabbedPane abas = new JTabbedPane();
@@ -81,10 +81,6 @@ public class TelaMedico extends JFrame {
         frame.add(abas, BorderLayout.CENTER);
         setContentPane(frame);
     };
-
-    private JPanel criarHeader() {
-        return UIConfig.criarHeader(this, medico, hospitalService);
-    }
 
     private JPanel criarAbaAgenda() {
         JPanel aba = new JPanel(new BorderLayout(UITheme.ABA_BORDER_HGAP, UITheme.ABA_BORDER_YGAP));
@@ -124,6 +120,7 @@ public class TelaMedico extends JFrame {
             try {
                 hospitalService.concluirConsulta(idConsulta);
                 atualizarTabelaConsultas();
+                atualizarTabelaAgenda();
                 JOptionPane.showMessageDialog(this, "Consulta concluída com sucesso.");
             } catch (Exception ex) {
                 UIConfig.mostrarErro(this,ex.getMessage());
@@ -352,6 +349,7 @@ public class TelaMedico extends JFrame {
             try {
                 hospitalService.realizarCirurgia(idCirurgia);
                 atualizarTabelaCirurgias();
+                atualizarTabelaAgenda();
                 JOptionPane.showMessageDialog(this, "Cirurgia autorizada e concluída com sucesso.");
             } catch (EstoqueSangueInsuficienteException esie) {
                 atualizarTabelaCirurgias();
@@ -363,6 +361,7 @@ public class TelaMedico extends JFrame {
                 );
             } catch (Exception ex) {
                 atualizarTabelaCirurgias();
+                atualizarTabelaAgenda();
                 UIConfig.mostrarErro(this, ex.getMessage());
             }
         });
