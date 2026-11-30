@@ -238,10 +238,25 @@ public class HospitalService {
     }
 
     // --- BUSCAS SIMPLES ---
+
+    public Pessoa buscarPessoaPorCpf(String cpf) {
+        for(Paciente paciente : pacientes) {
+            if(paciente != null && paciente.getCpf().equals(cpf)) {
+                return paciente;
+            }
+        }
+        for(Funcionario funcionario : funcionarios) {
+            if(funcionario != null && funcionario.getCpf().equals(cpf)) {
+                return funcionario;
+            }
+        }
+        return null;
+    }
+
     public Paciente buscarPacientePorCpf(String cpf) {
 
         for(Paciente paciente : pacientes) {
-            if(paciente.getCpf().equals(cpf)) {
+            if(paciente != null && paciente.getCpf().equals(cpf)) {
                 return paciente;
             }
         }
