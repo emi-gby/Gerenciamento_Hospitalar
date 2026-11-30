@@ -1,7 +1,6 @@
 package view;
 
-import model.Pessoa;
-import model.Recepcionista;
+import model.*;
 import service.HospitalService;
 import ui.UIConfig;
 import ui.UITheme;
@@ -9,6 +8,7 @@ import ui.UITheme;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.Map;
 
 public class TelaRecepcionista extends JFrame {
 
@@ -81,8 +81,8 @@ public class TelaRecepcionista extends JFrame {
         abas.addTab("Cirurgias", criarAbaCirurgias());
         abas.addTab("Banco de Sangue", criarAbaBancoSangue());
 
-        raiz.add(abas, BorderLayout.CENTER);
-        setContentPane(raiz);
+        frame.add(abas, BorderLayout.CENTER);
+        setContentPane(frame);
     }
 
     // CRIAR ABAS
@@ -172,7 +172,7 @@ public class TelaRecepcionista extends JFrame {
         form.add(txtMatMedico);
 
         JButton btnAgendar = new JButton("Agendar Consulta");
-        UIConfig.customizarBotaoPrimario(btnAgendar);
+        UIConfig.customizarBotaoPrimario(btnAgendar, 50);
         btnAgendar.addActionListener(e -> {
             try {
                 hospitalService.agendarConsulta(
@@ -311,7 +311,7 @@ public class TelaRecepcionista extends JFrame {
         form.add(txtQtdBolsas);
 
         JButton btnRegistrarDoacao = new JButton("Registrar Doação");
-        UIConfig.customizarBotaoPrimario(btnRegistrarDoacao);
+        UIConfig.customizarBotaoPrimario(btnRegistrarDoacao, 50);
         btnRegistrarDoacao.addActionListener(e -> {
             try {
                 String cpf = txtCpfDoador.getText().trim();
@@ -364,6 +364,57 @@ public class TelaRecepcionista extends JFrame {
                         p.getTipoSanguineo(),
                         p.getConvenio()
                 });
+            }
+        }
+    }
+
+    private void atualizarTabelaConsultas() {
+        modeloConsultas.setRowCount(0);
+        for (Consulta c : hospitalService.listarConsultas()) {
+            if (c != null) {
+                String cpfPac = c.getPaciente() != null ? c.getPaciente().getCpf() : "";
+                String nomePac = c.getPaciente() != null ? c.getPaciente().getNome() : "";
+                String matMed = c.getMedico() != null ? c.getMedico().getMatricula() : "";
+                String nomeMed = c.getMedico() != null ? c.getMedico().getNome() : "";
+                modeloConsultas.addRow(new Object[]{
+                        c.getIdConsulta(),
+                        c.getDataHora(),
+                        cpfPac,
+                        nomePac,
+                        matMed,
+                        nomeMed,
+                        c.getStatus()
+                });
+            }
+        }
+    }
+
+    private void atualizarTabelaCirurgias() {
+        modeloCirurgias.setRowCount(0);
+        for (Cirurgia cir : hospitalService.listarCirurgias()) {
+            if (cir != null) {
+                String nomePac = cir.getPaciente() != null ? cir.getPaciente().getNome() : "";
+                String nomeMed = cir.getMedico() != null ? cir.getMedico().getNome() : "";
+                modeloCirurgias.addRow(new Object[]{
+                        cir.getIdCirurgia(),
+                        cir.getDataHora(),
+                        nomePac,
+                        nomeMed,
+                        cir.getTipoCirurgia(),
+                        cir.isEmergencia() ? "Sim" : "Não",
+                        cir.getBolsasSangueNecessarias(),
+                        cir.getStatus()
+                });
+            }
+        }
+    }
+
+    private void atualizarTabelaSangue() {
+        modeloSangue.setRowCount(0);
+        Map<String, Integer> estoque = hospitalService.consultarEstoqueDeSangue();
+        if (estoque != null) {
+            for (Map.Entry<String, Integer> entry : estoque.entrySet()) {
+                modeloSangue.addRow(new Object[]{entry.getKey(), entry.getValue()});
             }
         }
     }

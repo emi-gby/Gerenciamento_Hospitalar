@@ -120,6 +120,7 @@ public class TelaMedico extends JFrame {
             try {
                 hospitalService.concluirConsulta(idConsulta);
                 atualizarTabelaConsultas();
+                atualizarTabelaAgenda();
                 JOptionPane.showMessageDialog(this, "Consulta concluída com sucesso.");
             } catch (Exception ex) {
                 UIConfig.mostrarErro(this,ex.getMessage());
@@ -348,6 +349,7 @@ public class TelaMedico extends JFrame {
             try {
                 hospitalService.realizarCirurgia(idCirurgia);
                 atualizarTabelaCirurgias();
+                atualizarTabelaAgenda();
                 JOptionPane.showMessageDialog(this, "Cirurgia autorizada e concluída com sucesso.");
             } catch (EstoqueSangueInsuficienteException esie) {
                 atualizarTabelaCirurgias();
@@ -359,6 +361,7 @@ public class TelaMedico extends JFrame {
                 );
             } catch (Exception ex) {
                 atualizarTabelaCirurgias();
+                atualizarTabelaAgenda();
                 UIConfig.mostrarErro(this, ex.getMessage());
             }
         });
