@@ -18,4 +18,12 @@ public class UITheme {
 
     public static final int TELA_PADRAO_WIDTH = 980;
     public static final int TELA_PADRAO_HEIGHT = 660;
+
+    public static final int ABA_BORDER_HGAP = 12;
+    public static final int ABA_BORDER_YGAP = 12;
+
+    public static final int ABA_BORDER_TOP = 12;
+    public static final int ABA_BORDER_BOTTOM = 4;
+    public static final int ABA_BORDER_LEFT = 4;
+    public static final int ABA_BORDER_RIGHT = 4;
 }
