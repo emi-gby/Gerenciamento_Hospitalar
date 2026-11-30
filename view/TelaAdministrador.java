@@ -7,6 +7,8 @@ import model.Funcionario;
 import model.Medico;
 import model.Recepcionista;
 import service.HospitalService;
+import ui.UIConfig;
+import ui.UITheme;
 
 public class TelaAdministrador extends JFrame {
 
@@ -46,13 +48,22 @@ public class TelaAdministrador extends JFrame {
         this.service = service;
         this.usuarioLogado = usuarioLogado;
 
-        setTitle("Administração");
-        setSize(900, 620);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout());
+        configurarJanela();
+        montarLayout();
+        carregarTabela();
+    }
 
-        add(criarCabecalho(), BorderLayout.NORTH);
+    private void configurarJanela(){
+        UIConfig.configurarJanela(this,"Sistema de Gestão Hospitalar - Área Médica",
+                UITheme.TELA_PADRAO_WIDTH, UITheme.TELA_PADRAO_HEIGHT);
+    };
+
+    private void montarLayout(){
+        JPanel frame = new JPanel(new BorderLayout(12, 12));
+        frame.setBackground(UITheme.COR_FUNDO);
+        frame.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+
+        frame.add(UIConfig.criarHeader(this, usuarioLogado, service), BorderLayout.NORTH);
 
         JTabbedPane abas = new JTabbedPane();
         abas.addTab("Funcionários", criarAbaFuncionarios());
@@ -68,48 +79,18 @@ public class TelaAdministrador extends JFrame {
                 carregarTabela();
             }
         });
-        add(abas, BorderLayout.CENTER);
-
+        frame.add(abas, BorderLayout.CENTER);
         carregarTabela();
+        setContentPane(frame);
     }
 
-    private JPanel criarCabecalho() {
-        JPanel painel = new JPanel(new BorderLayout());
-        painel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(8, 8, 8, 8),
-                BorderFactory.createEtchedBorder()));
-
-        JLabel icone = new JLabel(UIManager.getIcon("FileView.computerIcon"));
-        icone.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-
-        JLabel labelNome = new JLabel(usuarioLogado.getNome());
-        labelNome.setFont(labelNome.getFont().deriveFont(Font.BOLD, 15f));
-        JLabel labelDetalhes = new JLabel("Matrícula: " + usuarioLogado.getMatricula()
-                + "  |  Nível de acesso: " + usuarioLogado.getNivelAcesso());
-
-        JPanel textos = new JPanel();
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
-        textos.add(labelNome);
-        textos.add(labelDetalhes);
-
-        JPanel esquerda = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        esquerda.add(icone);
-        esquerda.add(textos);
-
-        JButton botaoSair = new JButton("Sair");
-        botaoSair.addActionListener(e -> {
-            dispose();
-            new TelaLogin(service).setVisible(true);
-        });
-        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        direita.add(botaoSair);
-
-        painel.add(esquerda, BorderLayout.WEST);
-        painel.add(direita, BorderLayout.EAST);
-        return painel;
-    }
 
     private JPanel criarAbaFuncionarios() {
+        JPanel aba = new JPanel(new BorderLayout(UITheme.ABA_BORDER_HGAP, UITheme.ABA_BORDER_YGAP));
+        aba.setBackground(UITheme.COR_FUNDO);
+        aba.setBorder(BorderFactory.createEmptyBorder(UITheme.ABA_BORDER_TOP, UITheme.ABA_BORDER_LEFT,
+                UITheme.ABA_BORDER_BOTTOM, UITheme.ABA_BORDER_RIGHT));
+
         String[] colunas = {"Tipo", "Matrícula", "CPF", "Nome", "Telefone", "Tipo Sang.", "Login"};
         modeloTabela = new DefaultTableModel(colunas, 0) {
             @Override
@@ -117,12 +98,13 @@ public class TelaAdministrador extends JFrame {
                 return false;
             }
         };
-        JTable tabela = new JTable(modeloTabela);
 
-        JPanel painel = new JPanel(new BorderLayout());
-        painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        painel.add(new JScrollPane(tabela), BorderLayout.CENTER);
-        return painel;
+        JTable tabela = new JTable(modeloTabela);
+        UIConfig.customizarTabela(tabela);
+
+        //aba.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
+        return aba;
     }
 
     private void carregarTabela() {
@@ -141,19 +123,19 @@ public class TelaAdministrador extends JFrame {
     }
 
     private JPanel criarAbaCadastro() {
-        campoNome = new JTextField();
-        campoCpf = new JTextField();
-        campoDataNasc = new JTextField();
-        campoTelefone = new JTextField();
-        campoMatricula = new JTextField();
-        campoLogin = new JTextField();
-        campoSenha = new JPasswordField();
-        comboTipoSang = new JComboBox<>(TIPOS_SANGUINEOS);
-        comboTipoFunc = new JComboBox<>(TIPOS_FUNCIONARIO);
-        campoCrm = new JTextField();
-        campoEspecialidade = new JTextField();
-        campoTurno = new JTextField();
-        comboNivelCadastro = new JComboBox<>(NIVEIS_ACESSO);
+        campoNome = UIConfig.criarCampo();
+        campoCpf = UIConfig.criarCampo();
+        campoDataNasc = UIConfig.criarCampo();
+        campoTelefone = UIConfig.criarCampo();
+        campoMatricula = UIConfig.criarCampo();
+        campoLogin = UIConfig.criarCampo();
+        campoSenha = new JPasswordField(18);
+        comboTipoSang = UIConfig.criarCombo(TIPOS_SANGUINEOS);
+        comboTipoFunc = UIConfig.criarCombo(TIPOS_FUNCIONARIO);
+        campoCrm = UIConfig.criarCampo();
+        campoEspecialidade = UIConfig.criarCampo();
+        campoTurno = UIConfig.criarCampo();
+        comboNivelCadastro = UIConfig.criarCombo(NIVEIS_ACESSO);
 
         JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 8));
         adicionarLinha(formulario, "Nome:", campoNome);
@@ -166,18 +148,19 @@ public class TelaAdministrador extends JFrame {
         adicionarLinha(formulario, "Senha:", campoSenha);
         adicionarLinha(formulario, "Tipo de Funcionário:", comboTipoFunc);
 
+        //Ajeitar Borda !!!!!
         // campos específicos de cada tipo: só o do tipo escolhido aparece
-        JPanel cardMedico = new JPanel(new GridLayout(0, 2, 10, 8));
+        JPanel cardMedico = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
         adicionarLinha(cardMedico, "CRM:", campoCrm);
         adicionarLinha(cardMedico, "Especialidade:", campoEspecialidade);
 
-        JPanel cardRecepcionista = new JPanel(new GridLayout(0, 2, 10, 8));
+        JPanel cardRecepcionista = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
         adicionarLinha(cardRecepcionista, "Turno:", campoTurno);
 
-        JPanel cardAdministrador = new JPanel(new GridLayout(0, 2, 10, 8));
+        JPanel cardAdministrador = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
         adicionarLinha(cardAdministrador, "Nível de Acesso:", comboNivelCadastro);
 
-        painelEspecifico = new JPanel(new CardLayout());
+        painelEspecifico = UIConfig.criarPainelCard(new CardLayout());
         painelEspecifico.add(noTopo(cardMedico), "Médico");
         painelEspecifico.add(noTopo(cardRecepcionista), "Recepcionista");
         painelEspecifico.add(noTopo(cardAdministrador), "Administrador");
@@ -185,8 +168,8 @@ public class TelaAdministrador extends JFrame {
         comboTipoFunc.addActionListener(e ->
                 mostrarCard(painelEspecifico, (String) comboTipoFunc.getSelectedItem()));
 
-        JPanel conteudo = new JPanel(new BorderLayout(0, 10));
-        conteudo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel conteudo = UIConfig.criarPainelCard(new BorderLayout(0, 10));
+        //conteudo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         conteudo.add(formulario, BorderLayout.NORTH);
         conteudo.add(painelEspecifico, BorderLayout.CENTER);
 
@@ -194,12 +177,13 @@ public class TelaAdministrador extends JFrame {
         rolagem.setBorder(BorderFactory.createTitledBorder("Dados do novo funcionário"));
 
         JButton botaoCadastrar = new JButton("Cadastrar");
+        UIConfig.customizarBotaoPrimario(botaoCadastrar, 150);
         botaoCadastrar.addActionListener(e -> cadastrar());
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel rodape = UIConfig.criarPainelCard(new FlowLayout(FlowLayout.RIGHT));
         rodape.add(botaoCadastrar);
 
-        JPanel painel = new JPanel(new BorderLayout(0, 10));
-        painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel painel = UIConfig.criarPainelCard(new BorderLayout(0, 10));
+        //painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         painel.add(rolagem, BorderLayout.CENTER);
         painel.add(rodape, BorderLayout.SOUTH);
         return painel;

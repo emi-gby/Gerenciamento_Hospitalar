@@ -1,5 +1,6 @@
 package ui;
 
+import model.Administrador;
 import model.Funcionario;
 import model.Medico;
 import model.Recepcionista;
@@ -57,8 +58,23 @@ public class UIConfig {
             lblTitulo = criarLabel("Painel da Recepcionista",UITheme.LABEL_FONTE, Font.BOLD,
                     18, UITheme.COR_TEXTO);
 
-            lblSub = criarLabel("Usuário: " + nomeUsuario + turno, UITheme.LABEL_FONTE, Font.BOLD,
-                    18, UITheme.COR_SUBTEXTO);
+            lblSub = criarLabel("Usuário: " + nomeUsuario + turno, UITheme.LABEL_FONTE, Font.PLAIN,
+                    12, UITheme.COR_SUBTEXTO);
+
+        }
+
+        if (usuario instanceof Administrador administrador) {
+            image = new ImageIcon("imagens/adm.png");
+
+            String nomeUsuario =  administrador.getNome();
+            String matricula = (administrador.getMatricula() != null) ? " • Matricula: " + administrador.getMatricula() : "";
+            String stringDetalhes = matricula + "  |  Nível de acesso: " + administrador.getNivelAcesso();
+
+            lblTitulo = criarLabel("Painel do Administrador",UITheme.LABEL_FONTE, Font.BOLD,
+                    18, UITheme.COR_TEXTO);
+
+            lblSub = criarLabel("Usuário: " + nomeUsuario + stringDetalhes, UITheme.LABEL_FONTE, Font.PLAIN,
+                    12, UITheme.COR_SUBTEXTO);
 
         }
 
@@ -76,7 +92,7 @@ public class UIConfig {
             new TelaLogin(hospitalService).setVisible(true);
         });
 
-        // Imagem do Avatar -> Fazer alguma coisa sobre TT
+        // Imagem do Avatar
         JLabel imgLabel = new JLabel(image);
         JPanel esquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         esquerda.setBackground(UITheme.COR_CARD);
@@ -160,6 +176,12 @@ public class UIConfig {
         tabela.setRowHeight(24);
         tabela.getTableHeader().setFont(new Font(UITheme.LABEL_FONTE, Font.BOLD, 12));
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+
+    public static JComboBox<String> criarCombo(String[] list) {
+        JComboBox<String> combo = new JComboBox<>(list);
+        customizarCombo(combo);
+        return combo;
     }
 
     public static void customizarCombo(JComboBox<String> combo) {
