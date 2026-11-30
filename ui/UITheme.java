@@ -10,6 +10,7 @@ public class UITheme {
     public static final Color COR_SUBTEXTO = new Color(100, 116, 139);
     public static final Color COR_BORDA = new Color(203, 213, 225);
     public static final Color COR_ERRO = new Color(227, 17, 17);
+    public static final Color COR_PERIGO = new Color(185, 28, 28);
 
     public static final String LABEL_FONTE = "SansSerif";
 

@@ -2,6 +2,7 @@ package ui;
 
 import model.Funcionario;
 import model.Medico;
+import model.Recepcionista;
 import service.HospitalService;
 import view.TelaLogin;
 
@@ -41,11 +42,24 @@ public class UIConfig {
             String esp = medico.getEspecialidade() != null ? " • " + medico.getEspecialidade() : "";
             detalhes = " • " + crm + esp;
 
-            lblTitulo = UIConfig.criarLabel("Painel Clínico do Médico", UITheme.LABEL_FONTE, Font.BOLD,
+            lblTitulo = criarLabel("Painel Clínico do Médico", UITheme.LABEL_FONTE, Font.BOLD,
                     18, UITheme.COR_TEXTO);
 
-            lblSub = UIConfig.criarLabel("Dr(a). " + nome + detalhes, UITheme.LABEL_FONTE,
+            lblSub = criarLabel("Dr(a). " + nome + detalhes, UITheme.LABEL_FONTE,
                     Font.PLAIN, 12, UITheme.COR_SUBTEXTO);
+        }
+
+        if (usuario instanceof Recepcionista recepcionista) {
+            image = new ImageIcon("imagens/recepcionista.png");
+            String nomeUsuario =  recepcionista.getNome();
+            String turno = (recepcionista.getTurno() != null) ? " • Turno: " + recepcionista.getTurno() : "";
+
+            lblTitulo = criarLabel("Painel da Recepcionista",UITheme.LABEL_FONTE, Font.BOLD,
+                    18, UITheme.COR_TEXTO);
+
+            lblSub = criarLabel("Usuário: " + nomeUsuario + turno, UITheme.LABEL_FONTE, Font.BOLD,
+                    18, UITheme.COR_SUBTEXTO);
+
         }
 
         JPanel textos = new JPanel();
@@ -130,11 +144,28 @@ public class UIConfig {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
+    public static void customizarBotaoPerigo(JButton btn) {
+        btn.setFont(new Font("SansSerif", Font.BOLD, 12));
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(UITheme.COR_PERIGO);
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setOpaque(true);
+        btn.setPreferredSize(new Dimension(230, 34));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
     public static void customizarTabela(JTable tabela) {
         tabela.setFont(new Font(UITheme.LABEL_FONTE, Font.PLAIN, 12));
         tabela.setRowHeight(24);
         tabela.getTableHeader().setFont(new Font(UITheme.LABEL_FONTE, Font.BOLD, 12));
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+
+    public static void customizarCombo(JComboBox<String> combo) {
+        combo.setFont(new Font(UITheme.LABEL_FONTE, Font.PLAIN, 13));
+        combo.setBackground(Color.WHITE);
+        combo.setForeground(UITheme.COR_TEXTO);
     }
 
     public static void mostrarErro(JFrame frame, String msg) {
