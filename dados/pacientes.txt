@@ -1,0 +1,6 @@
+Carlos Henrique Dias;555.666.777-88;15/04/1988;(11) 96543-2101;O+;Unimed;1;Frutos do Mar;
+Fernanda Oliveira;666.777.888-99;22/09/1995;(11) 96543-2102;A-;Bradesco Saúde;2;;
+Gabriel Santos;777.888.999-00;03/12/2001;(11) 96543-2103;B+;SulAmérica;3;;
+Patrícia Mendes;888.999.000-11;19/07/1979;(11) 96543-2104;AB+;Amil;4;;
+Bruno Carvalho;999.000.111-22;11/02/1992;(11) 96543-2105;O-;Particular;5;;
+Larissa Martins;101.202.303-40;28/06/1984;(11) 96543-2106;A+;Porto Seguro Saúde;6;;
