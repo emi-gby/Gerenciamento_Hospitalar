@@ -1,6 +1,3 @@
-Carlos Henrique Dias;555.666.777-88;15/04/1988;(11) 96543-2101;O+;Unimed;1;Frutos do Mar;Médico: Beatriz Monteiro\nDescrição: Apresentou reação alérgica a camarão
-Fernanda Oliveira;666.777.888-99;22/09/1995;(11) 96543-2102;A-;Bradesco Saúde;2;;
-Gabriel Santos;777.888.999-00;03/12/2001;(11) 96543-2103;B+;SulAmérica;3;;
-Patrícia Mendes;888.999.000-11;19/07/1979;(11) 96543-2104;AB+;Amil;4;;
-Bruno Carvalho;999.000.111-22;11/02/1992;(11) 96543-2105;O-;Particular;5;;
-Larissa Martins;101.202.303-40;28/06/1984;(11) 96543-2106;A+;Porto Seguro Saúde;6;;
+Lucas Almeida;111.222.333-44;04/05/1990;(11) 98888-1001;O+;Unimed;1;Penicilina;Médico(a): Joana Teste\nDescrição: Hipertensão arterial leve em acompanhamento, pressão estável em consulta inicial.|Médico(a): Joana Teste\nDescrição: Retorno clínico com exames laboratoriais dentro da faixa esperada.\nPrescrição: Losartana 50 mg - 1 comprimido pela manhã, manter controle pressórico diário.
+Beatriz Nogueira;402.222.333-44;19/09/1986;(11) 98888-1002;A-;Bradesco Saúde;2;Dipirona|Frutos do mar;Médico(a): Joana Teste\nDescrição: Queixa recorrente de dor abdominal no hipocôndrio direito após refeições.|Médico(a): Joana Teste\nDescrição: Retorno de acompanhamento clínico com melhora parcial dos sintomas.\nPrescrição: Paracetamol 750 mg a cada 6 horas em caso de dor (evitar dipirona).
+Diego Tavares;403.333.444-55;27/01/1998;(11) 98888-1003;B+;Particular;3;Sem alergias conhecidas;Médico(a): Joana Teste\nDescrição: Queixa de abaulamento inguinal direito ao esforço físico, avaliado em consulta.|Médico(a): Joana Teste\nDescrição: Acompanhamento clínico sem intercorrências no exame físico atual.\nPrescrição: Manter repouso relativo ao esforço físico intenso e retornar em 30 dias.

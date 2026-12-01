@@ -9,6 +9,7 @@ import view.TelaLogin;
 
 import javax.swing.*;
 import javax.swing.border.Border;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 
 public class UIConfig {
@@ -23,7 +24,10 @@ public class UIConfig {
     };
 
     public static JPanel criarHeader(JFrame frame, Funcionario usuario, HospitalService hospitalService) {
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
         header.setBackground(UITheme.COR_CARD);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.COR_BORDA, 1, true),
@@ -87,20 +91,36 @@ public class UIConfig {
 
         JButton btnSair = new JButton("Trocar Usuário");
         customizarBotaoSecundario(btnSair);
+        btnSair.setPreferredSize(new Dimension(140, 40));
         btnSair.addActionListener(e -> {
             frame.dispose();
             new TelaLogin(hospitalService).setVisible(true);
         });
+        JPanel direita = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        direita.setOpaque(false);
+        direita.add(btnSair, Component.CENTER_ALIGNMENT);
 
-        // Imagem do Avatar
+        // Imagem do Avatar + Detalhes
         JLabel imgLabel = new JLabel(image);
         JPanel esquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         esquerda.setBackground(UITheme.COR_CARD);
         esquerda.add(imgLabel);
         esquerda.add(textos);
 
-        header.add(esquerda, BorderLayout.WEST);
-        header.add(btnSair, BorderLayout.EAST);
+        //  Esquerda: avatar + textos alinhados à esquerda
+        gbc.gridx = 0;
+        gbc.weightx = 0.0;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 0, 0, 12);
+        header.add(esquerda, gbc);
+//        header.add(esquerda, BorderLayout.WEST);
+//        header.add(direita, BorderLayout.EAST);
+        //  Direita: botão
+        gbc.gridx = 1;
+        gbc.weightx = 1.0; // ocupa o espaço central para centralizar o botão
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        header.add(btnSair, gbc);
 
         return header;
     }
@@ -135,7 +155,7 @@ public class UIConfig {
         painel.setBackground(UITheme.COR_CARD);
         painel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.COR_BORDA, 1, true),
-                BorderFactory.createEmptyBorder(12, 14, 12, 14)
+                BorderFactory.createEmptyBorder(12, 14, 10, 14)
         ));
         return painel;
     }
@@ -145,7 +165,7 @@ public class UIConfig {
         btn.setForeground(Color.WHITE);
         btn.setBackground(UITheme.COR_PRIMARIA);
         btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
+        //btn.setBorderPainted(false);
         btn.setOpaque(true);
         btn.setPreferredSize(new Dimension(largura, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -156,7 +176,7 @@ public class UIConfig {
         btn.setForeground(UITheme.COR_TEXTO);
         btn.setBackground(UITheme.COR_FUNDO);
         btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(140, 34));
+        btn.setPreferredSize(new Dimension(150, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
@@ -165,15 +185,33 @@ public class UIConfig {
         btn.setForeground(Color.WHITE);
         btn.setBackground(UITheme.COR_PERIGO);
         btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
+        //btn.setBorderPainted(false);
         btn.setOpaque(true);
-        btn.setPreferredSize(new Dimension(230, 34));
+        btn.setPreferredSize(new Dimension(150, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
+    public static boolean confirmarAcaoBotaoPerigo(Component componente, String mensagem, String titulo) {
+        int resposta = JOptionPane.showConfirmDialog(
+                componente,
+                mensagem,
+                titulo,
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        return resposta == JOptionPane.YES_OPTION;
+    }
+
     public static void customizarTabela(JTable tabela) {
+        JTableHeader headerTabela = tabela.getTableHeader();
+        headerTabela.setBackground(UITheme.COR_CABECALHO_TABELA);
+
+        tabela.setGridColor(UITheme.COR_GRADE_TABELA);
+        tabela.setSelectionBackground(UITheme.COR_LINHA_TABELA);
+
         tabela.setFont(new Font(UITheme.LABEL_FONTE, Font.PLAIN, 12));
-        tabela.setRowHeight(24);
+        tabela.setRowHeight(30);
         tabela.getTableHeader().setFont(new Font(UITheme.LABEL_FONTE, Font.BOLD, 12));
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     }

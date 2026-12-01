@@ -23,12 +23,18 @@ public class Consulta {
         if (status.equals("Concluida")) {
             throw new IllegalStateException("Consulta concluida não pode ser cancelada.");
         }
+        if (status.equals("Cancelada")) {
+            throw new IllegalStateException("Consulta já está cancelada.");
+        }
         status = "Cancelada";
     }
 
     public void concluir(){
         if (status.equals("Cancelada")) {
             throw new IllegalStateException("Consulta cancelada não pode ser concluida.");
+        }
+        if (status.equals("Concluida")) {
+            throw new IllegalStateException("Consulta já está concluida.");
         }
         status = "Concluida";
     }

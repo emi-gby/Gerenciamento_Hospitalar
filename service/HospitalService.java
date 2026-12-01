@@ -295,7 +295,7 @@ public class HospitalService {
         arquivoManager.salvarConsultas(consultas);
     }
 
-    // (Recepcionista)
+    // (Recepcionista) | (Medico)
     public void cancelarConsulta(int idConsulta) {
         for (Consulta consulta : consultas) {
             if (consulta.getIdConsulta() == idConsulta) {
@@ -408,6 +408,19 @@ public class HospitalService {
         // Erro quando idCirurgia não foi encontrado em cirurgias
         throw new IllegalArgumentException("Cirurgia não encontrada.");
 
+    }
+
+    // (Recepcionista) | (Medico)
+    public void cancelarCirurgia(int idCirurgia) {
+        for (Cirurgia cirurgia : cirurgias) {
+            if (cirurgia.getIdCirurgia() == idCirurgia) {
+                cirurgia.cancelarCirurgia();
+                // Salva para a Persistência
+                arquivoManager.salvarCirurgias(cirurgias);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Cirurgia não encontrada.");
     }
 
     // (Recepcionista)

@@ -40,7 +40,7 @@ public class TelaMedico extends JFrame {
     };
 
     private final DefaultTableModel modeloCirurgias = new DefaultTableModel(
-            new Object[]{"ID", "Data/Hora", "CPF Paciente", "Paciente", "Tipo Sang.", "Procedimento", "Emergência", "Bolsas", "Status"}, 0
+            new Object[]{"ID", "Data/Hora", "CPF Paciente", "Paciente", "Tipo Sang.", "Tipo Cirurgia", "Emergência", "Bolsas", "Status"}, 0
     ) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -104,12 +104,37 @@ public class TelaMedico extends JFrame {
         JTable tabela = new JTable(modeloConsultas);
         UIConfig.customizarTabela(tabela);
 
-        JButton btnAtualizar = new JButton("Atualizar Lista");
-        UIConfig.customizarBotaoSecundario(btnAtualizar);
-        btnAtualizar.addActionListener(e -> atualizarTabelaConsultas());
+        // Botao de Cancelar Consulta
+        JButton btnCancelar = new JButton("Cancelar Consulta");
+        UIConfig.customizarBotaoPerigo(btnCancelar);
+        btnCancelar.addActionListener(e -> {
+            int linha = tabela.getSelectedRow();
+            if (linha < 0) {
+                UIConfig.mostrarAviso(this,"Selecione uma consulta na tabela para cancelar.");
+                return;
+            }
 
-        JButton btnConcluir = new JButton("Concluir Consulta Selecionada");
-        UIConfig.customizarBotaoPrimario(btnConcluir, 230);
+            if (!UIConfig.confirmarAcaoBotaoPerigo(
+                    this,
+                    "Tem certeza que deseja cancelar esta consulta?",
+                    "Confirmar Cancelamento")) {
+                return;
+            }
+
+            int idConsulta = (int) modeloConsultas.getValueAt(linha, 0);
+            try {
+                hospitalService.cancelarConsulta(idConsulta);
+                atualizarTabelaConsultas();
+                atualizarTabelaAgenda();
+                JOptionPane.showMessageDialog(this, "Consulta cancelada com sucesso.");
+            } catch (Exception ex) {
+                UIConfig.mostrarErro(this,ex.getMessage());
+            }
+        });
+
+        // Botao de Concluir Consulta
+        JButton btnConcluir = new JButton("Concluir Consulta");
+        UIConfig.customizarBotaoPrimario(btnConcluir, 150);
         btnConcluir.addActionListener(e -> {
             int linha = tabela.getSelectedRow();
             if (linha < 0) {
@@ -128,7 +153,7 @@ public class TelaMedico extends JFrame {
         });
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rodape.setBackground(UITheme.COR_FUNDO);
-        rodape.add(btnAtualizar);
+        rodape.add(btnCancelar);
         rodape.add(btnConcluir);
 
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
@@ -197,12 +222,25 @@ public class TelaMedico extends JFrame {
         gbc.gridx = 2; gbc.weightx = 0;
         formInferior.add(btnAddAlergia, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        // Linha divisória
+        JSeparator separador = new JSeparator();
+        separador.setForeground(Color.LIGHT_GRAY);
+        gbc.gridx = 0; gbc.gridwidth = 3;;
+        gbc.gridy = 1; gbc.weightx = 1.0;
+        gbc.insets = new Insets(12, 6, 12, 6);
+
+        formInferior.add(separador, gbc);
+
+        // Descrição
+        gbc.gridx = 0; gbc.gridy = 2;
+        gbc.gridwidth = 1; gbc.weightx = 0;
+        //gbc.insets = new Insets(5, 6, 5, 6);
         formInferior.add(UIConfig.criarLabel("Descrição / Evolução:"), gbc);
         gbc.gridx = 1; gbc.gridwidth = 2; gbc.weightx = 1.0;
         formInferior.add(txtDescricao, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 1; gbc.weightx = 0;
+        // Prescrição
+        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 1; gbc.weightx = 0;
         formInferior.add(UIConfig.criarLabel("Prescrição (opcional):"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         formInferior.add(txtPrescricao, gbc);
@@ -333,10 +371,33 @@ public class TelaMedico extends JFrame {
         JTable tabela = new JTable(modeloCirurgias);
         UIConfig.customizarTabela(tabela);
 
-        JButton btnAtualizar = new JButton("Atualizar Lista");
-        UIConfig.customizarBotaoSecundario(btnAtualizar);
-        btnAtualizar.addActionListener(e -> atualizarTabelaCirurgias());
+        // Botao de Cancelar Cirurgia
+        JButton btnCancelar = new JButton("Cancelar Cirurgia");
+        UIConfig.customizarBotaoPerigo(btnCancelar);
+        btnCancelar.addActionListener(e -> {
+            int linha = tabela.getSelectedRow();
+            if (linha < 0) {
+                UIConfig.mostrarAviso(this,"Selecione uma cirurgia na tabela para cancelar.");
+                return;
+            }
+            if (!UIConfig.confirmarAcaoBotaoPerigo(
+                    this,
+                    "Tem certeza que deseja cancelar esta consulta?",
+                    "Confirmar Cancelamento")) {
+                return;
+            }
+            int idCirurgia = (int) modeloCirurgias.getValueAt(linha, 0);
+            try {
+                hospitalService.cancelarCirurgia(idCirurgia);
+                atualizarTabelaCirurgias();
+                atualizarTabelaAgenda();
+                JOptionPane.showMessageDialog(this, "Cirurgia cancelada com sucesso.");
+            } catch (Exception ex) {
+                UIConfig.mostrarErro(this,ex.getMessage());
+            }
+        });
 
+        // Botao de Concluir Cirurgia
         JButton btnRealizar = new JButton("Autorizar e Realizar Cirurgia");
         UIConfig.customizarBotaoPrimario(btnRealizar, 230);
         btnRealizar.addActionListener(e -> {
@@ -367,7 +428,7 @@ public class TelaMedico extends JFrame {
         });
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rodape.setBackground(UITheme.COR_FUNDO);
-        rodape.add(btnAtualizar);
+        rodape.add(btnCancelar);
         rodape.add(btnRealizar);
 
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
@@ -384,6 +445,7 @@ public class TelaMedico extends JFrame {
     private void atualizarTabelaAgenda() {
         modeloAgenda.setRowCount(0);
         List<ItemAgenda> agenda = montarAgendaDoMedico();
+        ordenarPorPrioridade(agenda);
 
         for (ItemAgenda item : agenda) {
             modeloAgenda.addRow(new Object[]{
@@ -396,6 +458,7 @@ public class TelaMedico extends JFrame {
                     item.getStatus()
             });
         }
+
     }
 
     private void atualizarTabelaConsultas() {
