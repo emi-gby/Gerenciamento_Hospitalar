@@ -14,7 +14,6 @@ public class UITheme {
     public static final Color COR_CABECALHO_TABELA = new Color(226, 232, 240);
     public static final Color COR_LINHA_TABELA = new Color(241, 245, 249);
     public static final Color COR_GRADE_TABELA = new Color(226, 232, 240);
-    public static final Color COR_LINHA_SELECIONADA = new Color(186, 230, 253);
 
     public static final String LABEL_FONTE = "SansSerif";
 

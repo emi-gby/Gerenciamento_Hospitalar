@@ -40,7 +40,7 @@ public class TelaMedico extends JFrame {
     };
 
     private final DefaultTableModel modeloCirurgias = new DefaultTableModel(
-            new Object[]{"ID", "Data/Hora", "CPF Paciente", "Paciente", "Tipo Sang.", "Procedimento", "Emergência", "Bolsas", "Status"}, 0
+            new Object[]{"ID", "Data/Hora", "CPF Paciente", "Paciente", "Tipo Sang.", "Tipo Cirurgia", "Emergência", "Bolsas", "Status"}, 0
     ) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -104,11 +104,6 @@ public class TelaMedico extends JFrame {
         JTable tabela = new JTable(modeloConsultas);
         UIConfig.customizarTabela(tabela);
 
-        JButton btnAtualizar = new JButton("Atualizar Lista");
-        UIConfig.customizarBotaoSecundario(btnAtualizar);
-        btnAtualizar.addActionListener(e -> atualizarTabelaConsultas());
-
-
         // Botao de Cancelar Consulta
         JButton btnCancelar = new JButton("Cancelar Consulta");
         UIConfig.customizarBotaoPerigo(btnCancelar);
@@ -158,7 +153,6 @@ public class TelaMedico extends JFrame {
         });
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rodape.setBackground(UITheme.COR_FUNDO);
-        rodape.add(btnAtualizar);
         rodape.add(btnCancelar);
         rodape.add(btnConcluir);
 
@@ -377,10 +371,6 @@ public class TelaMedico extends JFrame {
         JTable tabela = new JTable(modeloCirurgias);
         UIConfig.customizarTabela(tabela);
 
-        JButton btnAtualizar = new JButton("Atualizar Lista");
-        UIConfig.customizarBotaoSecundario(btnAtualizar);
-        btnAtualizar.addActionListener(e -> atualizarTabelaCirurgias());
-
         // Botao de Cancelar Cirurgia
         JButton btnCancelar = new JButton("Cancelar Cirurgia");
         UIConfig.customizarBotaoPerigo(btnCancelar);
@@ -438,7 +428,6 @@ public class TelaMedico extends JFrame {
         });
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rodape.setBackground(UITheme.COR_FUNDO);
-        rodape.add(btnAtualizar);
         rodape.add(btnCancelar);
         rodape.add(btnRealizar);
 
@@ -456,6 +445,7 @@ public class TelaMedico extends JFrame {
     private void atualizarTabelaAgenda() {
         modeloAgenda.setRowCount(0);
         List<ItemAgenda> agenda = montarAgendaDoMedico();
+        ordenarPorPrioridade(agenda);
 
         for (ItemAgenda item : agenda) {
             modeloAgenda.addRow(new Object[]{
@@ -468,6 +458,7 @@ public class TelaMedico extends JFrame {
                     item.getStatus()
             });
         }
+
     }
 
     private void atualizarTabelaConsultas() {
