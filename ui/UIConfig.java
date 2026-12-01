@@ -1,15 +1,17 @@
 package ui;
 
 import java.awt.*;
+import java.util.Comparator;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.table.JTableHeader;
-import model.Administrador;
-import model.Funcionario;
-import model.Medico;
-import model.Recepcionista;
+
+import model.*;
 import service.HospitalService;
 import view.TelaLogin;
+import java.util.List;
 
 public class UIConfig {
 
@@ -58,7 +60,7 @@ public class UIConfig {
             String nomeUsuario =  recepcionista.getNome();
             String turno = (recepcionista.getTurno() != null) ? " • Turno: " + recepcionista.getTurno() : "";
 
-            lblTitulo = criarLabel("Painel da Recepcionista",UITheme.LABEL_FONTE, Font.BOLD,
+            lblTitulo = criarLabel("Painel do Recepcionista",UITheme.LABEL_FONTE, Font.BOLD,
                     18, UITheme.COR_TEXTO);
 
             lblSub = criarLabel("Usuário: " + nomeUsuario + turno, UITheme.LABEL_FONTE, Font.PLAIN,
@@ -232,5 +234,45 @@ public class UIConfig {
 
     public static void mostrarAviso(JFrame frame, String msg) {
         JOptionPane.showMessageDialog(frame, msg, "Aviso", JOptionPane.WARNING_MESSAGE);
+    }
+
+    // Métodos que ordena consultas/cirurgias por status
+    // Ordem: agendados primeiro, depois concluídos, depois cancelados
+    public static int prioridadeStatus(String status) {
+        if (status == null) {
+            return 99;
+        }
+        String normalizado = status.trim().toLowerCase();
+        if (normalizado.startsWith("agend")) {
+            return 1;
+        }
+        if (normalizado.startsWith("conclu")) {
+            return 2;
+        }
+        if (normalizado.startsWith("cancel")) {
+            return 3;
+        }
+        return 4;
+    }
+
+    // Ordena listas de ItemAgenda (agendados -> concluídos -> cancelados, depois por ID)
+    public static void ordenarPorPrioridade(List<ItemAgenda> agenda) {
+        if (agenda == null) {
+            return;
+        }
+        agenda.sort(
+                Comparator.comparingInt((ItemAgenda item) -> prioridadeStatus(item.getStatus()))
+                        .thenComparingInt(ItemAgenda::getId)
+        );
+    }
+
+    // Utiliza parâmetros genéricos para ordenar List<Consulta>, List<Cirurgia>
+    public static <T> void ordenarPorPrioridade(List<T> itens, Function<T, String> extratorStatus) {
+        if (itens == null) {
+            return;
+        }
+        itens.sort(
+                Comparator.comparingInt((T item) -> prioridadeStatus(extratorStatus.apply(item)))
+        );
     }
 }

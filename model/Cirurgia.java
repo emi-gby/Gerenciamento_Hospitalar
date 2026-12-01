@@ -101,7 +101,8 @@ public class Cirurgia {
 
     public void restaurarStatus(String status) {
     if (!status.equals("Agendada") && !status.equals("Autorizada")
-            && !status.equals("Não autorizada") && !status.equals("Concluida")) {
+            && !status.equals("Não autorizada") && !status.equals("Concluida")
+            && !status.equals("Cancelada")) {
         throw new IllegalArgumentException("Status inválido.");
     }
     this.status = status;

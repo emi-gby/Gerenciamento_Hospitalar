@@ -444,7 +444,7 @@ public class TelaMedico extends JFrame {
     private void atualizarTabelaAgenda() {
         modeloAgenda.setRowCount(0);
         List<ItemAgenda> agenda = montarAgendaDoMedico();
-        ordenarPorPrioridade(agenda);
+        UIConfig.ordenarPorPrioridade(agenda);
 
         for (ItemAgenda item : agenda) {
             modeloAgenda.addRow(new Object[]{
@@ -463,6 +463,7 @@ public class TelaMedico extends JFrame {
     private void atualizarTabelaConsultas() {
         modeloConsultas.setRowCount(0);
         List<Consulta> lista = hospitalService.listarConsultasPorMedico(medico);
+        UIConfig.ordenarPorPrioridade(lista, Consulta::getStatus);
         if (lista != null) {
             for (Consulta c : lista) {
                 if (c != null) {
@@ -484,9 +485,10 @@ public class TelaMedico extends JFrame {
 
     private void atualizarTabelaCirurgias() {
         modeloCirurgias.setRowCount(0);
-        List<Cirurgia> todas = hospitalService.listarCirurgias();
-        if (todas != null) {
-            for (Cirurgia cir : todas) {
+        List<Cirurgia> lista = hospitalService.listarCirurgias();
+        UIConfig.ordenarPorPrioridade(lista, Cirurgia::getStatus);
+        if (lista != null) {
+            for (Cirurgia cir : lista) {
                 if (cir != null && cir.getMedico() != null && medico != null
                         && medico.getMatricula().equals(cir.getMedico().getMatricula())) {
                     String cpfPac = cir.getPaciente() != null ? cir.getPaciente().getCpf() : "";
@@ -563,28 +565,4 @@ public class TelaMedico extends JFrame {
         return agenda;
     }
 
-    private int prioridadeStatus(String status) {
-        if (status == null) {
-            return 99;
-        }
-        String normalizado = status.trim().toLowerCase();
-        if (normalizado.startsWith("agend")) {
-            return 1;
-        }
-        if (normalizado.startsWith("conclu")) {
-            return 2;
-        }
-        if (normalizado.startsWith("cancel")) {
-            return 3;
-        }
-        return 4;
-    }
-
-    // ordem na agenda: agendados primeiro, depois concluídos, depois cancelados
-    private void ordenarPorPrioridade(List<ItemAgenda> agenda) {
-        agenda.sort(
-                Comparator.comparingInt((ItemAgenda item) -> prioridadeStatus(item.getStatus()))
-                        .thenComparingInt(ItemAgenda::getId)
-        );
-    }
 }
