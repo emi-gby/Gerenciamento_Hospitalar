@@ -19,7 +19,7 @@ public class TelaAdministrador extends JFrame {
 
     // largura de todos os botões verdes e do rótulo dos formulários (ajuste aqui)
     private static final int LARGURA_BOTAO = 180;
-    private static final int LARGURA_ROTULO = 160;
+    private static final int LARGURA_ROTULO = 180;
 
     private static final String TEXTO_SEM_FUNCIONARIO = "Nenhum funcionário carregado.";
 
@@ -42,7 +42,8 @@ public class TelaAdministrador extends JFrame {
     private Funcionario funcionarioEmEdicao;
     private JLabel editIdentificacao; // linha de status da busca
     private JTextField editNome, editTelefone, editLogin;
-    private JTextField editEspecialidade, editTurno;
+    private JPasswordField editSenha;
+    private JTextField editCrm, editEspecialidade, editTurno;
     private JComboBox<String> editTipoSang, editNivel;
     private JPanel editPainelEspecifico;
     private JButton botaoSalvar;
@@ -310,8 +311,10 @@ public class TelaAdministrador extends JFrame {
         editNome = UIConfig.criarCampo();
         editTelefone = UIConfig.criarCampo();
         editLogin = UIConfig.criarCampo();
+        editSenha = criarCampoSenha();
         editTipoSang = new JComboBox<>(TIPOS_SANGUINEOS);
         UIConfig.customizarCombo(editTipoSang);
+        editCrm = UIConfig.criarCampo();
         editEspecialidade = UIConfig.criarCampo();
         editTurno = UIConfig.criarCampo();
         editNivel = new JComboBox<>(NIVEIS_ACESSO);
@@ -326,15 +329,17 @@ public class TelaAdministrador extends JFrame {
         adicionarLinhaForm(formulario, 1, "Telefone:", editTelefone, null);
         adicionarLinhaForm(formulario, 2, "Tipo sanguíneo:", editTipoSang, null);
         adicionarLinhaForm(formulario, 3, "Login:", editLogin, null);
+        adicionarLinhaForm(formulario, 4, "Nova senha:", editSenha, null);
 
-        // último campo (conforme o tipo) com o botão Salvar ao lado
+        // campos específicos (conforme o tipo do funcionário)
         editPainelEspecifico = new JPanel(new CardLayout());
         editPainelEspecifico.setOpaque(false);
         JPanel vazio = new JPanel();
         vazio.setOpaque(false);
         editPainelEspecifico.add(vazio, "Nenhum");
         editPainelEspecifico.add(criarLinhasEspecificas(
-                new String[]{"Especialidade:"}, new JComponent[]{editEspecialidade}), "Médico");
+                new String[]{"CRM:", "Especialidade:"},
+                new JComponent[]{editCrm, editEspecialidade}), "Médico");
         editPainelEspecifico.add(criarLinhasEspecificas(
                 new String[]{"Turno:"}, new JComponent[]{editTurno}), "Recepcionista");
         editPainelEspecifico.add(criarLinhasEspecificas(
@@ -342,24 +347,37 @@ public class TelaAdministrador extends JFrame {
 
         GridBagConstraints g = new GridBagConstraints();
         g.gridx = 0;
-        g.gridy = 4;
-        g.gridwidth = 2;
+        g.gridy = 5;
+        g.gridwidth = 3;
         g.weightx = 1;
         g.fill = GridBagConstraints.HORIZONTAL;
         formulario.add(editPainelEspecifico, g);
 
-        g = new GridBagConstraints();
-        g.gridx = 2;
-        g.gridy = 4;
-        g.insets = new Insets(6, 8, 6, 8);
-        formulario.add(botaoSalvar, g);
+        // formulário dentro do scroll, igual ao cadastro
+        JPanel conteudo = new JPanel(new BorderLayout());
+        conteudo.setBackground(UITheme.COR_FUNDO);
+        conteudo.add(formulario, BorderLayout.NORTH);
 
-        JPanel norte = new JPanel(new BorderLayout(0, 8));
-        norte.setBackground(UITheme.COR_FUNDO);
-        norte.add(busca, BorderLayout.NORTH);
-        norte.add(formulario, BorderLayout.CENTER);
+        JScrollPane rolagem = new JScrollPane(conteudo);
+        rolagem.setBorder(null);
+        rolagem.getViewport().setBackground(UITheme.COR_FUNDO);
+        rolagem.getVerticalScrollBar().setUnitIncrement(16);
+        //caso queira que apareça a barra mesmo n sobrando conteúdo (achei melhor deixar sem):
+        //rolagem.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
-        aba.add(norte, BorderLayout.NORTH);
+        // busca fixa no topo, o scroll fica no meio
+        JPanel centro = new JPanel(new BorderLayout(0, 8));
+        centro.setBackground(UITheme.COR_FUNDO);
+        centro.add(busca, BorderLayout.NORTH);
+        centro.add(rolagem, BorderLayout.CENTER);
+
+        // botão fixo embaixo, à direita
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        rodape.setBackground(UITheme.COR_FUNDO);
+        rodape.add(botaoSalvar);
+
+        aba.add(centro, BorderLayout.CENTER);
+        aba.add(rodape, BorderLayout.SOUTH);
 
         limparEdicao(); // estado inicial: campos desabilitados até buscar
         return aba;
@@ -383,10 +401,13 @@ public class TelaAdministrador extends JFrame {
         editNome.setText(f.getNome());
         editTelefone.setText(f.getTelefone());
         editLogin.setText(f.getLogin());
+        editSenha.setText(""); // a senha atual não é exibida; em branco = manter
         selecionarNoCombo(editTipoSang, f.getTipoSanguineo());
 
         if (f instanceof Medico) {
-            editEspecialidade.setText(((Medico) f).getEspecialidade());
+            Medico m = (Medico) f;
+            editCrm.setText(m.getCrm());
+            editEspecialidade.setText(m.getEspecialidade());
             mostrarCard(editPainelEspecifico, "Médico");
         } else if (f instanceof Recepcionista) {
             editTurno.setText(((Recepcionista) f).getTurno());
@@ -406,12 +427,19 @@ public class TelaAdministrador extends JFrame {
         String telefone = editTelefone.getText().trim();
         String login = editLogin.getText().trim();
         String tipoSang = (String) editTipoSang.getSelectedItem();
+        String novaSenha = new String(editSenha.getPassword());
+        // senha em branco = manter a atual
+        String senha = novaSenha.isBlank() ? null : novaSenha;
 
+        // campos que não se aplicam ao tipo do funcionário seguem null;
+        // o service ignora valores null (e senha null = manter a atual)
+        String crm = null;
         String especialidade = null;
         String turno = null;
         Integer nivelAcesso = null;
 
         if (funcionarioEmEdicao instanceof Medico) {
+            crm = editCrm.getText().trim();
             especialidade = editEspecialidade.getText().trim();
         } else if (funcionarioEmEdicao instanceof Recepcionista) {
             turno = editTurno.getText().trim();
@@ -420,15 +448,16 @@ public class TelaAdministrador extends JFrame {
         }
 
         if (nome.isEmpty() || telefone.isEmpty() || login.isEmpty()
-                || (funcionarioEmEdicao instanceof Medico && especialidade.isEmpty())
+                || (funcionarioEmEdicao instanceof Medico && (crm.isEmpty() || especialidade.isEmpty()))
                 || (funcionarioEmEdicao instanceof Recepcionista && turno.isEmpty())) {
             mostrarAviso("Preencha todos os campos.");
             return;
         }
-        if (temCaractereInvalido(nome, telefone, login, especialidade, turno)) {
+        if (temCaractereInvalido(nome, telefone, login, senha, crm, especialidade, turno)) {
             mostrarAviso("Não use ; nem | nos campos.");
             return;
         }
+        // confere o login aqui para avisar o usuário antes de chamar o service
         for (Funcionario outro : service.listarFuncionarios()) {
             if (outro != null && outro != funcionarioEmEdicao && login.equals(outro.getLogin())) {
                 mostrarAviso("Esse login já é usado por outro funcionário.");
@@ -437,9 +466,8 @@ public class TelaAdministrador extends JFrame {
         }
 
         try {
-            // senha e crm não são alterados por esta tela (o service os ignora)
             service.atualizarFuncionario(funcionarioEmEdicao.getMatricula(), nome, telefone, tipoSang,
-                    login, null, null, especialidade, turno, nivelAcesso);
+                    login, senha, crm, especialidade, turno, nivelAcesso);
             limparEdicao();
             carregarTabela();
             JOptionPane.showMessageDialog(this, "Dados atualizados com sucesso.");
@@ -455,6 +483,8 @@ public class TelaAdministrador extends JFrame {
         editNome.setText("");
         editTelefone.setText("");
         editLogin.setText("");
+        editSenha.setText("");
+        editCrm.setText("");
         editEspecialidade.setText("");
         editTurno.setText("");
         editTipoSang.setSelectedIndex(0);
@@ -463,11 +493,14 @@ public class TelaAdministrador extends JFrame {
         habilitarEdicao(false);
     }
 
+    // os campos ficam bloqueados até um funcionário ser carregado pela busca
     private void habilitarEdicao(boolean habilitado) {
         editNome.setEnabled(habilitado);
         editTelefone.setEnabled(habilitado);
         editLogin.setEnabled(habilitado);
+        editSenha.setEnabled(habilitado);
         editTipoSang.setEnabled(habilitado);
+        editCrm.setEnabled(habilitado);
         editEspecialidade.setEnabled(habilitado);
         editTurno.setEnabled(habilitado);
         editNivel.setEnabled(habilitado);

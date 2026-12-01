@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Prontuario{
-    //WIP (Work in Progress)
+    
     private int idProntuario;
     private List<String> historicoRegistros;
     private List<String> alergias;

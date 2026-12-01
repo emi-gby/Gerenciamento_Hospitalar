@@ -1,5 +1,6 @@
 package service;
 
+import arquivos.ArquivoManager;
 import exception.EstoqueSangueInsuficienteException;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +13,8 @@ import model.Funcionario;
 import model.Medico;
 import model.Paciente;
 import model.Pessoa;
-import model.Recepcionista;
 import model.Prontuario;
-import arquivos.ArquivoManager;
+import model.Recepcionista;
 
 public class HospitalService {
     private List<Funcionario> funcionarios;
@@ -88,12 +88,10 @@ public class HospitalService {
         return null;
     }
 
-    // --- CADASTROS E LISTAGENS (PARA TABELAS / TELAS) ---
+    // CADASTROS E LISTAGENS (PARA TABELAS / TELAS)
 
     // (Recepcionista)
-    public void cadastrarPaciente(String nome, String cpf, String dataNascimento,
-                                  String telefone, String tipoSanguineo, String convenio) {
-
+    public void cadastrarPaciente(String nome, String cpf, String dataNascimento,String telefone, String tipoSanguineo, String convenio) {
         // Checagem de CPF duplicado
         for (Paciente pac : pacientes) {
             if (pac.getCpf().equals(cpf)) {
@@ -170,6 +168,9 @@ public class HospitalService {
                 if (login != null && !login.isBlank()) {
                     funcionario.setLogin(login.trim());
                 }
+                if(senha != null && !senha.isBlank()){
+                    funcionario.redefinirSenha(senha);
+                }
 
                 if (funcionario instanceof Medico) {
                     Medico m = (Medico) funcionario;
@@ -237,7 +238,7 @@ public class HospitalService {
         return cirurgias;
     }
 
-    // --- BUSCAS SIMPLES ---
+    // BUSCAS SIMPLES
 
     public Pessoa buscarPessoaPorCpf(String cpf) {
         for(Paciente paciente : pacientes) {

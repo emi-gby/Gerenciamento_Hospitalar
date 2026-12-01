@@ -1,7 +1,7 @@
 package model;
 
 public class Consulta {
-    //WIP (Work in Progress)
+    
     private int idConsulta;
     private String dataHora;
     private Paciente paciente;

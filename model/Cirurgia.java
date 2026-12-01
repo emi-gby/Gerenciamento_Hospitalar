@@ -2,7 +2,6 @@ package model;
 import exception.EstoqueSangueInsuficienteException;
 
 public class Cirurgia {
-    //WIP (Work in Progress)
 
     private int idCirurgia;
     private Paciente paciente;

@@ -1,5 +1,5 @@
-1;402.222.333-44;MED-001;05/12/2026 08:00;Colecistectomia videolaparoscópica;false;1;Agendada
+1;402.222.333-44;MED-001;05/12/2026 08:00;Colecistectomia videolaparoscópica;false;1;Concluida
 2;403.333.444-55;MED-001;07/12/2026 11:00;Herniorrafia inguinal direita;true;2;Agendada
 3;111.222.333-44;MED-001;10/12/2026 07:30;Apendicectomia videolaparoscópica;true;2;Agendada
 4;402.222.333-44;MED-001;12/12/2026 13:00;Correção de hérnia umbilical;false;1;Agendada
-5;403.333.444-55;MED-001;14/12/2026 09:00;Exérese de lesão de parede abdominal;false;0;Agendada
+5;403.333.444-55;MED-001;14/12/2026 09:00;Exérese de lesão de parede abdominal;false;0;Cancelada

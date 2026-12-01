@@ -25,7 +25,7 @@ import model.Recepcionista;
 
 
 
-
+//Classe que gerencia os arquivos, passa por ela todas as mudanças feitas no sistema
 public class ArquivoManager {
     private static final String ARQUIVO_PACIENTES = "dados/pacientes.txt";
     private static final String ARQUIVO_FUNCIONARIOS = "dados/funcionarios.txt";

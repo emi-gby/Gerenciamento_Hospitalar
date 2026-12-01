@@ -1,18 +1,16 @@
 package view;
 
 import exception.EstoqueSangueInsuficienteException;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import model.*;
 import service.HospitalService;
 import ui.UIConfig;
 import ui.UITheme;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 
 public class TelaMedico extends JFrame {
 
@@ -247,7 +245,8 @@ public class TelaMedico extends JFrame {
         gbc.gridx = 2; gbc.weightx = 0;
         formInferior.add(btnAddRegistro, gbc);
 
-        // !!!!!! Est.
+        // redesenha o cabeçalho do paciente e o histórico, é usado após buscar,
+        // adicionar alergia e adicionar registro
         Runnable recarregarProntuarioNaTela = () -> {
             if (pacienteAtualProntuario == null) {
                 lblPacienteInfo.setText("Nenhum paciente carregado.");
@@ -382,7 +381,7 @@ public class TelaMedico extends JFrame {
             }
             if (!UIConfig.confirmarAcaoBotaoPerigo(
                     this,
-                    "Tem certeza que deseja cancelar esta consulta?",
+                    "Tem certeza que deseja cancelar esta cirurgia?",
                     "Confirmar Cancelamento")) {
                 return;
             }
@@ -581,7 +580,7 @@ public class TelaMedico extends JFrame {
         return 4;
     }
 
-    // Organiza a agenda por prioridade de status na lista de ItemAgenda
+    // ordem na agenda: agendados primeiro, depois concluídos, depois cancelados
     private void ordenarPorPrioridade(List<ItemAgenda> agenda) {
         agenda.sort(
                 Comparator.comparingInt((ItemAgenda item) -> prioridadeStatus(item.getStatus()))

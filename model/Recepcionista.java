@@ -2,7 +2,7 @@ package model;
 import java.util.List;
 
 public class Recepcionista extends Funcionario {
-    //WIP (Work in Progress)
+    
     private String turno;
 
     public Recepcionista(String nome, String cpf, String dataNascimento, String telefone, String tipoSanguineo, String matricula, String login, String senha, String turno) {

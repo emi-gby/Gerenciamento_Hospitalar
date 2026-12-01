@@ -1,16 +1,15 @@
 package view;
 
-import service.HospitalService;
-import model.Funcionario;
-import model.Recepcionista;
-import model.Medico;
-import model.Administrador;
-import ui.UIConfig;
-import ui.UITheme;
-
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.Border;
-import java.awt.*;
+import model.Administrador;
+import model.Funcionario;
+import model.Medico;
+import model.Recepcionista;
+import service.HospitalService;
+import ui.UIConfig;
+import ui.UITheme;
 
 public class TelaLogin extends JFrame{
 
@@ -111,6 +110,7 @@ public class TelaLogin extends JFrame{
         fundo.add(card, gbc);
 
         setContentPane(fundo);
+        // Enter em qualquer campo aciona o botão "Entrar"
         getRootPane().setDefaultButton(btnEntrar);
     }
 
@@ -134,6 +134,7 @@ public class TelaLogin extends JFrame{
 
         if (usuarioLogado == null) {
             lblFeedback.setText("Login ou senha inválidos.");
+            // limpa só a senha e devolve o foco para o usuário tentar de novo
             txtSenha.setText("");
             txtSenha.requestFocusInWindow();
             return;
@@ -151,6 +152,7 @@ public class TelaLogin extends JFrame{
         } else if (usuario instanceof Recepcionista) {
             new TelaRecepcionista(hospitalService, (Recepcionista) usuario).setVisible(true);
         } else {
+            // segurança: só ocorre se surgir um novo tipo de Funcionario sem tela própria
             lblFeedback.setText("Perfil de funcionário não reconhecido.");
         }
     }

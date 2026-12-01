@@ -1,5 +1,9 @@
 package ui;
 
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.table.JTableHeader;
 import model.Administrador;
 import model.Funcionario;
 import model.Medico;
@@ -7,15 +11,10 @@ import model.Recepcionista;
 import service.HospitalService;
 import view.TelaLogin;
 
-import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.table.JTableHeader;
-import java.awt.*;
-
 public class UIConfig {
 
-    public static void configurarJanela(JFrame janela, String texto, int width,
-                                 int height) {
+    public static void configurarJanela(JFrame janela, String texto, int width,int height) {
+
         janela.setTitle(texto);
         janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         janela.setSize(width, height);
@@ -125,8 +124,7 @@ public class UIConfig {
         return header;
     }
 
-    public static JLabel criarLabel(String texto, String nomeFonte, int estiloFonte,
-                              int tamanhoFonte, Color cor) {
+    public static JLabel criarLabel(String texto, String nomeFonte, int estiloFonte,int tamanhoFonte, Color cor) {
         JLabel label = new JLabel(texto);
         label.setFont(new Font(nomeFonte, estiloFonte, tamanhoFonte));
         label.setForeground(cor);
@@ -187,7 +185,7 @@ public class UIConfig {
         btn.setFocusPainted(false);
         //btn.setBorderPainted(false);
         btn.setOpaque(true);
-        btn.setPreferredSize(new Dimension(150, 36));
+        btn.setPreferredSize(new Dimension(180, 36));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 

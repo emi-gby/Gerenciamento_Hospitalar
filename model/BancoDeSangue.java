@@ -8,15 +8,18 @@ import java.util.List;
 import java.util.Map;
 
 public class BancoDeSangue{
-    //WIP (Work in Progress)
+    
     private Map<String, Integer> estoqueSangue;
     private List<Doacao> historicoDoacoes;
 
+    //Construtor da classe Banco de sangue
     public BancoDeSangue(){
         this.estoqueSangue=new HashMap<> ();
         this.historicoDoacoes=new ArrayList<> ();
     }
 
+    //Método que registra as doações
+    //Temos dentro desse método uma string que recebe o método que padroniza, para não ocorrer erro ao registrar a doação
     public void registrarDoacao(Pessoa doador, int quantidadeBolsas) {
         if(doador==null || quantidadeBolsas<=0){
             throw new IllegalArgumentException("Doação não realizada.");
@@ -58,7 +61,7 @@ public class BancoDeSangue{
     public int consultarEstoque(String tipoSanguineo){
         return estoqueSangue.getOrDefault(padronizar(tipoSanguineo),0);
     }
-    // exibe tbm os tipos
+    // exibe tbm os tipos sangíneos disponíveis
     public Map<String, Integer> consultarEstoque(){
         return new HashMap<>(estoqueSangue);
     }
@@ -68,6 +71,7 @@ public class BancoDeSangue{
         return Collections.unmodifiableList(historicoDoacoes);
     }
 
+    
     public void restaurar(Map<String, Integer> estoque, List<Doacao> doacoes) {
     this.estoqueSangue = new HashMap<>(estoque);
     this.historicoDoacoes = new ArrayList<>(doacoes);

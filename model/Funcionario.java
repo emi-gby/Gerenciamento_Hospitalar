@@ -2,7 +2,7 @@ package model;
 import java.util.List;
 
 public abstract class Funcionario extends Pessoa implements security.Autenticavel {
-    //WIP (Work in Progress)
+    
     protected String matricula;
     protected String login;
     protected String senha;
@@ -14,7 +14,7 @@ public abstract class Funcionario extends Pessoa implements security.Autenticave
         this.senha = senha;
     }
 
-    @Override
+    @Override //sobrescrita de método
     public boolean autenticar(String login, String senha) {
         return this.login != null && this.login.equals(login)
                 && this.senha != null && this.senha.equals(senha); //salvar em hash depois? para manter integridade da senha
@@ -53,5 +53,13 @@ public abstract class Funcionario extends Pessoa implements security.Autenticave
     public void setLogin(String login) {this.login = login;}
 
     public String getSenhaParaPersistencia() {return senha;}
+
+    // usado pelo administrador para redefinir a senha sem precisar da antiga
+    public void redefinirSenha(String novaSenha) {
+        if (novaSenha == null || novaSenha.isBlank()) {
+            throw new IllegalArgumentException("Nova senha inválida.");
+        }
+        this.senha = novaSenha;
+    }
 
 }
