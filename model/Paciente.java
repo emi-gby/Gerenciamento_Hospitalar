@@ -1,8 +1,7 @@
 package model;
 
 public class Paciente extends Pessoa{
-    //WIP (Work in Progress)
-    //revisar com o grupo sobre essa classe !!!!
+
     private String convenio;
     private Prontuario prontuario;
 

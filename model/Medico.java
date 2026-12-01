@@ -2,7 +2,6 @@ package model;
 import java.util.List;
 
 public class Medico extends Funcionario {
-    //WIP (Work in Progress)
     private String crm;
     private String especialidade;
 

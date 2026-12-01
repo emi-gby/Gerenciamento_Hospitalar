@@ -3,7 +3,6 @@ package view;
 import exception.EstoqueSangueInsuficienteException;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -197,7 +196,7 @@ public class TelaMedico extends JFrame {
                 BorderFactory.createLineBorder(UITheme.COR_BORDA), "Alergias e Histórico Clínico"
         ));
 
-        // Formulário para adicionar alergia e registro -≥ Atualizar grid
+        // Formulário para adicionar alergia e registro
         JTextField txtAlergia = UIConfig.criarCampo();
         JButton btnAddAlergia = new JButton("Adicionar Alergia");
         UIConfig.customizarBotaoSecundario(btnAddAlergia);

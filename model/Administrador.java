@@ -3,7 +3,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Administrador extends Funcionario {
-    //WIP (Work in Progress)
 
     // Nivel de Acesso = 1 (Cadastrar, Editar, Listas)
     // Nivel de Acesso = 2 (Deletar)
