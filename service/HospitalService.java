@@ -444,4 +444,71 @@ public class HospitalService {
     public int consultarEstoqueDeSangue(String tipoSanguineo) {
         return bancoDeSangue.consultarEstoque(tipoSanguineo);
     }
+
+    // (Recepcionista)
+    public void atualizarPaciente(String cpf, String nome, String dataNascimento,String telefone, String tipoSanguineo, String convenio) {
+        Paciente paciente = buscarPacientePorCpf(cpf);
+        if (paciente == null) {
+            throw new IllegalArgumentException("Paciente não encontrado.");
+        }
+        paciente.setNome(nome);
+        paciente.setDataNascimento(dataNascimento);
+        paciente.setTelefone(telefone);
+        paciente.setTipoSanguineo(tipoSanguineo);
+        paciente.setConvenio(convenio);
+
+        arquivoManager.salvarPacientes(pacientes);
+    }
+
+    // (Recepcionista)
+    public void atualizarConsulta(int idConsulta, String dataHora,String matriculaMedico) {
+        Consulta consultaEncontrada = null;
+        for (Consulta consulta : consultas) {
+            if (consulta.getIdConsulta() == idConsulta) {
+                consultaEncontrada = consulta;
+                break;
+            }
+        }
+        if (consultaEncontrada == null) {
+            throw new IllegalArgumentException("Consulta não encontrada.");
+        }
+        Medico medico = buscarMedicoPorMatricula(matriculaMedico);
+        if (medico == null) {
+            throw new IllegalArgumentException("Médico não encontrado.");
+        }
+        consultaEncontrada.atualizarDados(dataHora, medico);
+        arquivoManager.salvarConsultas(consultas);
+    }
+
+    // (Recepcionista)
+    public void atualizarCirurgia(int idCirurgia, String matriculaMedico,String dataHora, String tipoCirurgia,boolean isEmergencia, int bolsasSangueNecessarias) {
+        Cirurgia cirurgiaEncontrada = null;
+
+        for (Cirurgia cirurgia : cirurgias) {
+            if (cirurgia.getIdCirurgia() == idCirurgia) {
+                cirurgiaEncontrada = cirurgia;
+                break;
+            }
+        }
+
+        if (cirurgiaEncontrada == null) {
+            throw new IllegalArgumentException("Cirurgia não encontrada.");
+        }
+
+        Medico medico = buscarMedicoPorMatricula(matriculaMedico);
+
+        if (medico == null) {
+            throw new IllegalArgumentException("Médico não encontrado.");
+        }
+
+        cirurgiaEncontrada.atualizarDados(
+                medico,
+                dataHora,
+                tipoCirurgia,
+                isEmergencia,
+                bolsasSangueNecessarias
+        );
+
+        arquivoManager.salvarCirurgias(cirurgias);
+    }
 }

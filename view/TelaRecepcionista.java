@@ -1,19 +1,23 @@
 package view;
 
+import java.awt.*;
+import java.util.Map;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import model.*;
 import service.HospitalService;
 import ui.UIConfig;
 import ui.UITheme;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.Map;
-
 public class TelaRecepcionista extends JFrame {
 
     private final HospitalService hospitalService;
     private final Recepcionista recepcionista;
+
+    // Estado de edição: null = o formulário está em modo de cadastro
+    private String cpfPacienteEmEdicao;
+    private Integer idConsultaEmEdicao;
+    private Integer idCirurgiaEmEdicao;
 
     // Modelos de tabela
     private final DefaultTableModel modeloPacientes = new DefaultTableModel(
@@ -118,38 +122,102 @@ public class TelaRecepcionista extends JFrame {
 
         JButton btnSalvar = new JButton("Cadastrar Paciente");
         UIConfig.customizarBotaoPrimario(btnSalvar, 50);
+
+        JTable tabela = new JTable(modeloPacientes);
+        UIConfig.customizarTabela(tabela);
+
+        JButton btnEditar = new JButton("Editar Paciente Selecionado");
+        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        JButton btnCancelarEdicao = new JButton("Cancelar Edição");
+        UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
+        btnCancelarEdicao.setEnabled(false);
+
+        // volta o formulário para o modo de cadastro
+        Runnable voltarParaCadastro = () -> {
+            cpfPacienteEmEdicao = null;
+            txtNome.setText("");
+            txtCpf.setText("");
+            txtNasc.setText("");
+            txtTelefone.setText("");
+            txtConvenio.setText("");
+            cmbTipoSang.setSelectedIndex(0);
+            txtCpf.setEnabled(true);
+            btnSalvar.setText("Cadastrar Paciente");
+            btnCancelarEdicao.setEnabled(false);
+        };
+
         btnSalvar.addActionListener(e -> {
             try {
-                hospitalService.cadastrarPaciente(
-                        txtNome.getText().trim(),
-                        txtCpf.getText().trim(),
-                        txtNasc.getText().trim(),
-                        txtTelefone.getText().trim(),
-                        (String) cmbTipoSang.getSelectedItem(),
-                        txtConvenio.getText().trim()
-                );
-                txtNome.setText("");
-                txtCpf.setText("");
-                txtNasc.setText("");
-                txtTelefone.setText("");
-                txtConvenio.setText("");
+                String mensagem;
+                if (cpfPacienteEmEdicao == null) {
+                    hospitalService.cadastrarPaciente(
+                            txtNome.getText().trim(),
+                            txtCpf.getText().trim(),
+                            txtNasc.getText().trim(),
+                            txtTelefone.getText().trim(),
+                            (String) cmbTipoSang.getSelectedItem(),
+                            txtConvenio.getText().trim()
+                    );
+                    mensagem = "Paciente cadastrado com sucesso.";
+                } else {
+                    // o CPF não muda: é a chave que liga o paciente às consultas e cirurgias
+                    hospitalService.atualizarPaciente(
+                            cpfPacienteEmEdicao,
+                            txtNome.getText().trim(),
+                            txtNasc.getText().trim(),
+                            txtTelefone.getText().trim(),
+                            (String) cmbTipoSang.getSelectedItem(),
+                            txtConvenio.getText().trim()
+                    );
+                    mensagem = "Paciente atualizado com sucesso.";
+                }
+                voltarParaCadastro.run();
                 atualizarTabelaPacientes();
-                JOptionPane.showMessageDialog(this, "Paciente cadastrado com sucesso.");
+                JOptionPane.showMessageDialog(this, mensagem);
             } catch (Exception ex) {
                 UIConfig.mostrarErro(this,ex.getMessage());
             }
         });
+
+        btnEditar.addActionListener(e -> {
+            int linha = tabela.getSelectedRow();
+            if (linha < 0) {
+                UIConfig.mostrarAviso(this, "Selecione um paciente na tabela para editar.");
+                return;
+            }
+            String cpf = (String) modeloPacientes.getValueAt(linha, 1);
+            Paciente p = hospitalService.buscarPacientePorCpf(cpf);
+            if (p == null) {
+                UIConfig.mostrarAviso(this, "Paciente não encontrado.");
+                return;
+            }
+            cpfPacienteEmEdicao = p.getCpf();
+            txtNome.setText(p.getNome());
+            txtCpf.setText(p.getCpf());
+            txtCpf.setEnabled(false);
+            txtNasc.setText(p.getDataNascimento());
+            txtTelefone.setText(p.getTelefone());
+            selecionarNoCombo(cmbTipoSang, p.getTipoSanguineo());
+            txtConvenio.setText(p.getConvenio());
+            btnSalvar.setText("Salvar Alterações");
+            btnCancelarEdicao.setEnabled(true);
+        });
+
+        btnCancelarEdicao.addActionListener(e -> voltarParaCadastro.run());
 
         JPanel norte = new JPanel(new BorderLayout(8, 8));
         norte.setBackground(UITheme.COR_FUNDO);
         norte.add(form, BorderLayout.CENTER);
         norte.add(btnSalvar, BorderLayout.SOUTH);
 
-        JTable tabela = new JTable(modeloPacientes);
-        UIConfig.customizarTabela(tabela);
+        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        acoes.setBackground(UITheme.COR_FUNDO);
+        acoes.add(btnEditar);
+        acoes.add(btnCancelarEdicao);
 
         aba.add(norte, BorderLayout.NORTH);
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
+        aba.add(acoes, BorderLayout.SOUTH);
         return aba;
     }
 
@@ -173,30 +241,86 @@ public class TelaRecepcionista extends JFrame {
 
         JButton btnAgendar = new JButton("Agendar Consulta");
         UIConfig.customizarBotaoPrimario(btnAgendar, 50);
+
+        JTable tabela = new JTable(modeloConsultas);
+        UIConfig.customizarTabela(tabela);
+
+        JButton btnEditar = new JButton("Editar Consulta Selecionada");
+        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        JButton btnCancelarEdicao = new JButton("Cancelar Edição");
+        UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
+        btnCancelarEdicao.setEnabled(false);
+
+        // volta o formulário para o modo de agendamento
+        Runnable voltarParaAgendamento = () -> {
+            idConsultaEmEdicao = null;
+            txtDataHora.setText("");
+            txtCpfPaciente.setText("");
+            txtMatMedico.setText("");
+            txtCpfPaciente.setEnabled(true);
+            btnAgendar.setText("Agendar Consulta");
+            btnCancelarEdicao.setEnabled(false);
+        };
+
         btnAgendar.addActionListener(e -> {
             try {
-                hospitalService.agendarConsulta(
-                        txtDataHora.getText().trim(),
-                        txtCpfPaciente.getText().trim(),
-                        txtMatMedico.getText().trim()
-                );
-                txtDataHora.setText("");
-                txtCpfPaciente.setText("");
-                txtMatMedico.setText("");
+                String mensagem;
+                if (idConsultaEmEdicao == null) {
+                    hospitalService.agendarConsulta(
+                            txtDataHora.getText().trim(),
+                            txtCpfPaciente.getText().trim(),
+                            txtMatMedico.getText().trim()
+                    );
+                    mensagem = "Consulta agendada com sucesso.";
+                } else {
+                    // o paciente não muda: só a data/hora e o médico
+                    hospitalService.atualizarConsulta(
+                            idConsultaEmEdicao,
+                            txtDataHora.getText().trim(),
+                            txtMatMedico.getText().trim()
+                    );
+                    mensagem = "Consulta atualizada com sucesso.";
+                }
+                voltarParaAgendamento.run();
                 atualizarTabelaConsultas();
-                JOptionPane.showMessageDialog(this, "Consulta agendada com sucesso.");
+                JOptionPane.showMessageDialog(this, mensagem);
             } catch (Exception ex) {
                 UIConfig.mostrarErro(this,ex.getMessage());
             }
         });
 
+        btnEditar.addActionListener(e -> {
+            int linha = tabela.getSelectedRow();
+            if (linha < 0) {
+                UIConfig.mostrarAviso(this, "Selecione uma consulta na tabela para editar.");
+                return;
+            }
+            int idConsulta = (int) modeloConsultas.getValueAt(linha, 0);
+            Consulta c = buscarConsultaPorId(idConsulta);
+            if (c == null) {
+                UIConfig.mostrarAviso(this, "Consulta não encontrada.");
+                return;
+            }
+            if ("Concluida".equals(c.getStatus()) || "Cancelada".equals(c.getStatus())) {
+                UIConfig.mostrarAviso(this,"Consulta concluída ou cancelada não pode ser editada.");
+                return;
+            }
+
+            idConsultaEmEdicao = idConsulta;
+            txtDataHora.setText(c.getDataHora());
+            txtCpfPaciente.setText(c.getPaciente().getCpf());
+            txtCpfPaciente.setEnabled(false);
+            txtMatMedico.setText(c.getMedico().getMatricula());
+            btnAgendar.setText("Salvar Alterações");
+            btnCancelarEdicao.setEnabled(true);
+        });
+
+        btnCancelarEdicao.addActionListener(e -> voltarParaAgendamento.run());
+
         JPanel norte = new JPanel(new BorderLayout(8, 8));
         norte.setBackground(UITheme.COR_FUNDO);
         norte.add(form, BorderLayout.CENTER);
         norte.add(btnAgendar, BorderLayout.SOUTH);
-
-        JTable tabela = new JTable(modeloConsultas);
-        UIConfig.customizarTabela(tabela);
 
         JButton btnCancelar = new JButton("Cancelar Consulta Selecionada");
         UIConfig.customizarBotaoPerigo(btnCancelar);
@@ -209,6 +333,9 @@ public class TelaRecepcionista extends JFrame {
             int idConsulta = (int) modeloConsultas.getValueAt(linha, 0);
             try {
                 hospitalService.cancelarConsulta(idConsulta);
+                if (idConsultaEmEdicao != null && idConsultaEmEdicao == idConsulta) {
+                    voltarParaAgendamento.run();
+                }
                 atualizarTabelaConsultas();
                 JOptionPane.showMessageDialog(this, "Consulta cancelada.");
             } catch (Exception ex) {
@@ -216,13 +343,15 @@ public class TelaRecepcionista extends JFrame {
             }
         });
 
-        JPanel sul = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        sul.setBackground(UITheme.COR_FUNDO);
-        sul.add(btnCancelar);
+        JPanel acoes = new JPanel(new GridLayout(1, 3, 10, 0));
+        acoes.setBackground(UITheme.COR_FUNDO);
+        acoes.add(btnEditar);
+        acoes.add(btnCancelarEdicao);
+        acoes.add(btnCancelar);
 
         aba.add(norte, BorderLayout.NORTH);
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
-        aba.add(sul, BorderLayout.SOUTH);
+        aba.add(acoes, BorderLayout.SOUTH);
         return aba;
     }
 
@@ -257,41 +386,110 @@ public class TelaRecepcionista extends JFrame {
 
         JButton btnSolicitar = new JButton("Solicitar Cirurgia");
         UIConfig.customizarBotaoPrimario(btnSolicitar, 50);
+
+        JTable tabela = new JTable(modeloCirurgias);
+        UIConfig.customizarTabela(tabela);
+
+        JButton btnEditar = new JButton("Editar Cirurgia Selecionada");
+        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        JButton btnCancelarEdicao = new JButton("Cancelar Edição");
+        UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
+        btnCancelarEdicao.setEnabled(false);
+
+        // volta o formulário para o modo de solicitação
+        Runnable voltarParaSolicitacao = () -> {
+            idCirurgiaEmEdicao = null;
+            txtCpfPaciente.setText("");
+            txtMatMedico.setText("");
+            txtDataHora.setText("");
+            txtTipoCirurgia.setText("");
+            txtBolsas.setText("");
+            chkEmergencia.setSelected(false);
+            txtCpfPaciente.setEnabled(true);
+            btnSolicitar.setText("Solicitar Cirurgia");
+            btnCancelarEdicao.setEnabled(false);
+        };
+
         btnSolicitar.addActionListener(e -> {
             try {
                 int bolsas = Integer.parseInt(txtBolsas.getText().trim());
-                hospitalService.solicitarCirurgia(
-                        txtCpfPaciente.getText().trim(),
-                        txtMatMedico.getText().trim(),
-                        txtDataHora.getText().trim(),
-                        txtTipoCirurgia.getText().trim(),
-                        chkEmergencia.isSelected(),
-                        bolsas
-                );
-                txtCpfPaciente.setText("");
-                txtMatMedico.setText("");
-                txtDataHora.setText("");
-                txtTipoCirurgia.setText("");
-                txtBolsas.setText("");
-                chkEmergencia.setSelected(false);
+                String mensagem;
+                if (idCirurgiaEmEdicao == null) {
+                    hospitalService.solicitarCirurgia(
+                            txtCpfPaciente.getText().trim(),
+                            txtMatMedico.getText().trim(),
+                            txtDataHora.getText().trim(),
+                            txtTipoCirurgia.getText().trim(),
+                            chkEmergencia.isSelected(),
+                            bolsas
+                    );
+                    mensagem = "Cirurgia solicitada com sucesso.";
+                } else {
+                    // o paciente não muda
+                    hospitalService.atualizarCirurgia(
+                            idCirurgiaEmEdicao,
+                            txtMatMedico.getText().trim(),
+                            txtDataHora.getText().trim(),
+                            txtTipoCirurgia.getText().trim(),
+                            chkEmergencia.isSelected(),
+                            bolsas
+                    );
+                    mensagem = "Cirurgia atualizada com sucesso.";
+                }
+                voltarParaSolicitacao.run();
                 atualizarTabelaCirurgias();
-                JOptionPane.showMessageDialog(this, "Cirurgia solicitada com sucesso.");
+                JOptionPane.showMessageDialog(this, mensagem);
             } catch (NumberFormatException nfe) {
                 UIConfig.mostrarAviso(this,"Informe um número inteiro válido para bolsas de sangue.");
             } catch (Exception ex) {
                 UIConfig.mostrarErro(this,ex.getMessage());
             }
         });
+
+        btnEditar.addActionListener(e -> {
+            int linha = tabela.getSelectedRow();
+            if (linha < 0) {
+                UIConfig.mostrarAviso(this, "Selecione uma cirurgia na tabela para editar.");
+                return;
+            }
+            int idCirurgia = (int) modeloCirurgias.getValueAt(linha, 0);
+            Cirurgia c = buscarCirurgiaPorId(idCirurgia);
+            if (c == null) {
+                UIConfig.mostrarAviso(this, "Cirurgia não encontrada.");
+                return;
+            }
+            if ("Concluida".equals(c.getStatus()) || "Não autorizada".equals(c.getStatus())) {
+                UIConfig.mostrarAviso(this,"Cirurgia concluída ou não autorizada não pode ser editada.");
+                return;
+            }
+            
+            idCirurgiaEmEdicao = idCirurgia;
+            txtCpfPaciente.setText(c.getPaciente().getCpf());
+            txtCpfPaciente.setEnabled(false);
+            txtMatMedico.setText(c.getMedico().getMatricula());
+            txtDataHora.setText(c.getDataHora());
+            txtTipoCirurgia.setText(c.getTipoCirurgia());
+            txtBolsas.setText(String.valueOf(c.getBolsasSangueNecessarias()));
+            chkEmergencia.setSelected(c.isEmergencia());
+            btnSolicitar.setText("Salvar Alterações");
+            btnCancelarEdicao.setEnabled(true);
+        });
+
+        btnCancelarEdicao.addActionListener(e -> voltarParaSolicitacao.run());
+
         JPanel norte = new JPanel(new BorderLayout(8, 8));
         norte.setBackground(UITheme.COR_FUNDO);
         norte.add(form, BorderLayout.CENTER);
         norte.add(btnSolicitar, BorderLayout.SOUTH);
 
-        JTable tabela = new JTable(modeloCirurgias);
-        UIConfig.customizarTabela(tabela);
+        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        acoes.setBackground(UITheme.COR_FUNDO);
+        acoes.add(btnEditar);
+        acoes.add(btnCancelarEdicao);
 
         aba.add(norte, BorderLayout.NORTH);
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
+        aba.add(acoes, BorderLayout.SOUTH);
         return aba;
     }
 
@@ -343,6 +541,42 @@ public class TelaRecepcionista extends JFrame {
         aba.add(norte, BorderLayout.NORTH);
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
         return aba;
+    }
+
+    // MÉTODOS AUXILIARES
+
+    private Consulta buscarConsultaPorId(int id) {
+        for (Consulta c : hospitalService.listarConsultas()) {
+            if (c != null && c.getIdConsulta() == id) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private Cirurgia buscarCirurgiaPorId(int id) {
+        for (Cirurgia c : hospitalService.listarCirurgias()) {
+            if (c != null && c.getIdCirurgia() == id) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // seleciona o valor no combo; se ele não estiver na lista, adiciona (evita trocar o dado sem querer)
+    private void selecionarNoCombo(JComboBox<String> combo, String valor) {
+        if (valor == null) {
+            return;
+        }
+        String procurado = valor.trim().toUpperCase();
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (combo.getItemAt(i).equals(procurado)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+        combo.addItem(procurado);
+        combo.setSelectedItem(procurado);
     }
 
     private void atualizarTodasTabelas() {

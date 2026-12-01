@@ -1,4 +1,5 @@
 package view;
+
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -16,32 +17,42 @@ public class TelaAdministrador extends JFrame {
     private static final String[] TIPOS_FUNCIONARIO = {"Médico", "Recepcionista", "Administrador"};
     private static final String[] NIVEIS_ACESSO = {"1", "2"};
 
+    // largura de todos os botões verdes e do rótulo dos formulários (ajuste aqui)
+    private static final int LARGURA_BOTAO = 180;
+    private static final int LARGURA_ROTULO = 160;
+
+    private static final String TEXTO_SEM_FUNCIONARIO = "Nenhum funcionário carregado.";
+
     private final HospitalService service;
     private final Administrador usuarioLogado;
 
-    //Funcionários
+    // Funcionários
     private DefaultTableModel modeloTabela;
 
-    //Cadastrar
-    private JTextField campoNome, campoCpf, campoDataNasc, campoTelefone, campoMatricula, campoLogin;
+    // Cadastro
+    private JTextField campoNome, campoCpf, campoDataNasc;
+    private JTextField campoTelefone, campoMatricula, campoLogin;
     private JPasswordField campoSenha;
     private JComboBox<String> comboTipoSang, comboTipoFunc, comboNivelCadastro;
     private JTextField campoCrm, campoEspecialidade, campoTurno;
     private JPanel painelEspecifico;
 
-    //Editar
+    // Edição
     private JTextField campoBuscaEditar;
     private Funcionario funcionarioEmEdicao;
-    private JLabel editIdentificacao;
-    private JTextField editNome, editTelefone, editLogin, editEspecialidade, editTurno;
+    private JLabel editIdentificacao; // linha de status da busca
+    private JTextField editNome, editTelefone, editLogin;
+    private JTextField editEspecialidade, editTurno;
     private JComboBox<String> editTipoSang, editNivel;
     private JPanel editPainelEspecifico;
     private JButton botaoSalvar;
 
-    //Remover
+    // Remoção
     private JTextField campoBuscaRemover;
     private Funcionario funcionarioParaRemover;
-    private JLabel remTipo, remMatricula, remCpf, remNome, remTelefone, remLogin;
+    private JLabel remStatus; // linha de status da busca
+    private JLabel remTipo, remMatricula, remCpf;
+    private JLabel remNome, remTelefone, remLogin;
     private JButton botaoRemover;
 
     public TelaAdministrador(HospitalService service, Administrador usuarioLogado) {
@@ -53,19 +64,21 @@ public class TelaAdministrador extends JFrame {
         carregarTabela();
     }
 
-    private void configurarJanela(){
-        UIConfig.configurarJanela(this,"Sistema de Gestão Hospitalar - Área Médica",
+    private void configurarJanela() {
+        UIConfig.configurarJanela(this, "Sistema Hospitalar - Administração",
                 UITheme.TELA_PADRAO_WIDTH, UITheme.TELA_PADRAO_HEIGHT);
-    };
+    }
 
-    private void montarLayout(){
+    private void montarLayout() {
         JPanel frame = new JPanel(new BorderLayout(12, 12));
         frame.setBackground(UITheme.COR_FUNDO);
         frame.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
         frame.add(UIConfig.criarHeader(this, usuarioLogado, service), BorderLayout.NORTH);
 
+        // ABAS
         JTabbedPane abas = new JTabbedPane();
+        abas.setFont(new Font(UITheme.LABEL_FONTE, Font.BOLD, 13));
         abas.addTab("Funcionários", criarAbaFuncionarios());
         abas.addTab("Cadastrar Novo Funcionário", criarAbaCadastro());
         abas.addTab("Editar Funcionário", criarAbaEdicao());
@@ -79,17 +92,14 @@ public class TelaAdministrador extends JFrame {
                 carregarTabela();
             }
         });
+
         frame.add(abas, BorderLayout.CENTER);
-        carregarTabela();
         setContentPane(frame);
     }
 
-
+    // CRIAR ABAS
     private JPanel criarAbaFuncionarios() {
-        JPanel aba = new JPanel(new BorderLayout(UITheme.ABA_BORDER_HGAP, UITheme.ABA_BORDER_YGAP));
-        aba.setBackground(UITheme.COR_FUNDO);
-        aba.setBorder(BorderFactory.createEmptyBorder(UITheme.ABA_BORDER_TOP, UITheme.ABA_BORDER_LEFT,
-                UITheme.ABA_BORDER_BOTTOM, UITheme.ABA_BORDER_RIGHT));
+        JPanel aba = criarPainelAba();
 
         String[] colunas = {"Tipo", "Matrícula", "CPF", "Nome", "Telefone", "Tipo Sang.", "Login"};
         modeloTabela = new DefaultTableModel(colunas, 0) {
@@ -102,91 +112,105 @@ public class TelaAdministrador extends JFrame {
         JTable tabela = new JTable(modeloTabela);
         UIConfig.customizarTabela(tabela);
 
-        //aba.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         aba.add(new JScrollPane(tabela), BorderLayout.CENTER);
         return aba;
     }
 
     private void carregarTabela() {
+        if (modeloTabela == null) {
+            return;
+        }
         modeloTabela.setRowCount(0);
         for (Funcionario f : service.listarFuncionarios()) {
-            modeloTabela.addRow(new Object[]{
-                    nomeDoTipo(f),
-                    f.getMatricula(),
-                    f.getCpf(),
-                    f.getNome(),
-                    f.getTelefone(),
-                    f.getTipoSanguineo(),
-                    f.getLogin()
-            });
+            if (f != null) {
+                modeloTabela.addRow(new Object[]{
+                        nomeDoTipo(f),
+                        f.getMatricula(),
+                        f.getCpf(),
+                        f.getNome(),
+                        f.getTelefone(),
+                        f.getTipoSanguineo(),
+                        f.getLogin()
+                });
+            }
         }
     }
 
     private JPanel criarAbaCadastro() {
+        JPanel aba = criarPainelAba();
+
         campoNome = UIConfig.criarCampo();
         campoCpf = UIConfig.criarCampo();
         campoDataNasc = UIConfig.criarCampo();
         campoTelefone = UIConfig.criarCampo();
         campoMatricula = UIConfig.criarCampo();
         campoLogin = UIConfig.criarCampo();
-        campoSenha = new JPasswordField(18);
-        comboTipoSang = UIConfig.criarCombo(TIPOS_SANGUINEOS);
-        comboTipoFunc = UIConfig.criarCombo(TIPOS_FUNCIONARIO);
+        campoSenha = criarCampoSenha();
+        comboTipoSang = new JComboBox<>(TIPOS_SANGUINEOS);
+        UIConfig.customizarCombo(comboTipoSang);
+        comboTipoFunc = new JComboBox<>(TIPOS_FUNCIONARIO);
+        UIConfig.customizarCombo(comboTipoFunc);
         campoCrm = UIConfig.criarCampo();
         campoEspecialidade = UIConfig.criarCampo();
         campoTurno = UIConfig.criarCampo();
-        comboNivelCadastro = UIConfig.criarCombo(NIVEIS_ACESSO);
+        comboNivelCadastro = new JComboBox<>(NIVEIS_ACESSO);
+        UIConfig.customizarCombo(comboNivelCadastro);
 
-        JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(formulario, "Nome:", campoNome);
-        adicionarLinha(formulario, "CPF:", campoCpf);
-        adicionarLinha(formulario, "Data de Nascimento:", campoDataNasc);
-        adicionarLinha(formulario, "Telefone:", campoTelefone);
-        adicionarLinha(formulario, "Tipo Sanguíneo:", comboTipoSang);
-        adicionarLinha(formulario, "Matrícula:", campoMatricula);
-        adicionarLinha(formulario, "Login:", campoLogin);
-        adicionarLinha(formulario, "Senha:", campoSenha);
-        adicionarLinha(formulario, "Tipo de Funcionário:", comboTipoFunc);
+        JPanel formulario = UIConfig.criarPainelCard(new GridBagLayout());
+        adicionarLinhaForm(formulario, 0, "Nome completo:", campoNome, null);
+        adicionarLinhaForm(formulario, 1, "CPF:", campoCpf, null);
+        adicionarLinhaForm(formulario, 2, "Data de nascimento:", campoDataNasc, null);
+        adicionarLinhaForm(formulario, 3, "Telefone:", campoTelefone, null);
+        adicionarLinhaForm(formulario, 4, "Tipo sanguíneo:", comboTipoSang, null);
+        adicionarLinhaForm(formulario, 5, "Matrícula:", campoMatricula, null);
+        adicionarLinhaForm(formulario, 6, "Login:", campoLogin, null);
+        adicionarLinhaForm(formulario, 7, "Senha:", campoSenha, null);
+        adicionarLinhaForm(formulario, 8, "Tipo de funcionário:", comboTipoFunc, null);
 
-        //Ajeitar Borda !!!!!
-        // campos específicos de cada tipo: só o do tipo escolhido aparece
-        JPanel cardMedico = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardMedico, "CRM:", campoCrm);
-        adicionarLinha(cardMedico, "Especialidade:", campoEspecialidade);
+        // campos específicos: só os do tipo escolhido aparecem
+        painelEspecifico = new JPanel(new CardLayout());
+        painelEspecifico.setOpaque(false);
+        painelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"CRM:", "Especialidade:"},
+                new JComponent[]{campoCrm, campoEspecialidade}), "Médico");
+        painelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"Turno:"},
+                new JComponent[]{campoTurno}), "Recepcionista");
+        painelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"Nível de acesso:"},
+                new JComponent[]{comboNivelCadastro}), "Administrador");
 
-        JPanel cardRecepcionista = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardRecepcionista, "Turno:", campoTurno);
-
-        JPanel cardAdministrador = UIConfig.criarPainelCard(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardAdministrador, "Nível de Acesso:", comboNivelCadastro);
-
-        painelEspecifico = UIConfig.criarPainelCard(new CardLayout());
-        painelEspecifico.add(noTopo(cardMedico), "Médico");
-        painelEspecifico.add(noTopo(cardRecepcionista), "Recepcionista");
-        painelEspecifico.add(noTopo(cardAdministrador), "Administrador");
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = 9;
+        g.gridwidth = 3;
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        formulario.add(painelEspecifico, g);
 
         comboTipoFunc.addActionListener(e ->
                 mostrarCard(painelEspecifico, (String) comboTipoFunc.getSelectedItem()));
 
-        JPanel conteudo = UIConfig.criarPainelCard(new BorderLayout(0, 10));
-        //conteudo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel conteudo = new JPanel(new BorderLayout());
+        conteudo.setBackground(UITheme.COR_FUNDO);
         conteudo.add(formulario, BorderLayout.NORTH);
-        conteudo.add(painelEspecifico, BorderLayout.CENTER);
 
         JScrollPane rolagem = new JScrollPane(conteudo);
-        rolagem.setBorder(BorderFactory.createTitledBorder("Dados do novo funcionário"));
+        rolagem.setBorder(null);
+        rolagem.getViewport().setBackground(UITheme.COR_FUNDO);
+        rolagem.getVerticalScrollBar().setUnitIncrement(16);
 
-        JButton botaoCadastrar = new JButton("Cadastrar");
-        UIConfig.customizarBotaoPrimario(botaoCadastrar, 150);
+        JButton botaoCadastrar = new JButton("Cadastrar Funcionário");
+        UIConfig.customizarBotaoPrimario(botaoCadastrar, LARGURA_BOTAO);
         botaoCadastrar.addActionListener(e -> cadastrar());
-        JPanel rodape = UIConfig.criarPainelCard(new FlowLayout(FlowLayout.RIGHT));
+
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        rodape.setBackground(UITheme.COR_FUNDO);
         rodape.add(botaoCadastrar);
 
-        JPanel painel = UIConfig.criarPainelCard(new BorderLayout(0, 10));
-        //painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        painel.add(rolagem, BorderLayout.CENTER);
-        painel.add(rodape, BorderLayout.SOUTH);
-        return painel;
+        aba.add(rolagem, BorderLayout.CENTER);
+        aba.add(rodape, BorderLayout.SOUTH);
+        return aba;
     }
 
     private void cadastrar() {
@@ -205,18 +229,19 @@ public class TelaAdministrador extends JFrame {
 
         if (nome.isEmpty() || cpf.isEmpty() || dataNasc.isEmpty() || telefone.isEmpty()
                 || matricula.isEmpty() || login.isEmpty() || senha.isBlank()) {
-            mostrarErro("Preencha todos os campos.");
+            mostrarAviso("Preencha todos os campos.");
             return;
         }
         if (temCaractereInvalido(nome, cpf, dataNasc, telefone, matricula, login, senha,
                 crm, especialidade, turno)) {
-            mostrarErro("Não use ; nem | nos campos.");
+            mostrarAviso("Não use ; nem | nos campos.");
             return;
         }
         // o service não confere duplicidade de funcionários, então conferimos aqui
         for (Funcionario f : service.listarFuncionarios()) {
-            if (matricula.equals(f.getMatricula()) || cpf.equals(f.getCpf()) || login.equals(f.getLogin())) {
-                mostrarErro("Matrícula, CPF ou login já cadastrado.");
+            if (f != null && (matricula.equals(f.getMatricula()) || cpf.equals(f.getCpf())
+                    || login.equals(f.getLogin()))) {
+                mostrarAviso("Matrícula, CPF ou login já cadastrado.");
                 return;
             }
         }
@@ -225,7 +250,7 @@ public class TelaAdministrador extends JFrame {
             switch (tipoFunc) {
                 case "Médico":
                     if (crm.isEmpty() || especialidade.isEmpty()) {
-                        mostrarErro("Preencha o CRM e a especialidade.");
+                        mostrarAviso("Preencha o CRM e a especialidade.");
                         return;
                     }
                     service.cadastrarMedico(nome, cpf, dataNasc, telefone, tipoSang,
@@ -234,7 +259,7 @@ public class TelaAdministrador extends JFrame {
 
                 case "Recepcionista":
                     if (turno.isEmpty()) {
-                        mostrarErro("Preencha o turno.");
+                        mostrarAviso("Preencha o turno.");
                         return;
                     }
                     service.cadastrarRecepcionista(nome, cpf, dataNasc, telefone, tipoSang,
@@ -246,11 +271,11 @@ public class TelaAdministrador extends JFrame {
                     service.cadastrarAdministrador(nome, cpf, dataNasc, telefone, tipoSang,
                             matricula, login, senha, nivel);
             }
-            JOptionPane.showMessageDialog(this, "Funcionário cadastrado.");
             limparCadastro();
             carregarTabela();
-        } catch (IllegalArgumentException e) {
-            mostrarErro(e.getMessage());
+            JOptionPane.showMessageDialog(this, "Funcionário cadastrado com sucesso.");
+        } catch (Exception ex) {
+            mostrarErro(ex.getMessage());
         }
     }
 
@@ -271,81 +296,90 @@ public class TelaAdministrador extends JFrame {
     }
 
     private JPanel criarAbaEdicao() {
-        campoBuscaEditar = new JTextField(25);
-        JButton botaoBuscar = new JButton("Buscar");
+        JPanel aba = criarPainelAba();
+
+        campoBuscaEditar = UIConfig.criarCampo();
+        JButton botaoBuscar = new JButton("Buscar Funcionário");
+        UIConfig.customizarBotaoPrimario(botaoBuscar, LARGURA_BOTAO);
         botaoBuscar.addActionListener(e -> buscarParaEdicao());
         campoBuscaEditar.addActionListener(e -> buscarParaEdicao());
 
-        JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.setBorder(BorderFactory.createEtchedBorder());
-        busca.add(new JLabel("Buscar funcionário por matrícula / CPF:"));
-        busca.add(campoBuscaEditar);
-        busca.add(botaoBuscar);
+        editIdentificacao = criarValor();
+        JPanel busca = criarPainelBusca(campoBuscaEditar, botaoBuscar, editIdentificacao);
 
-        editIdentificacao = new JLabel(" ");
-        editNome = new JTextField();
-        editTelefone = new JTextField();
-        editLogin = new JTextField();
+        editNome = UIConfig.criarCampo();
+        editTelefone = UIConfig.criarCampo();
+        editLogin = UIConfig.criarCampo();
         editTipoSang = new JComboBox<>(TIPOS_SANGUINEOS);
-        editEspecialidade = new JTextField();
-        editTurno = new JTextField();
+        UIConfig.customizarCombo(editTipoSang);
+        editEspecialidade = UIConfig.criarCampo();
+        editTurno = UIConfig.criarCampo();
         editNivel = new JComboBox<>(NIVEIS_ACESSO);
+        UIConfig.customizarCombo(editNivel);
 
-        JPanel formulario = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(formulario, "Funcionário:", editIdentificacao);
-        adicionarLinha(formulario, "Nome:", editNome);
-        adicionarLinha(formulario, "Telefone:", editTelefone);
-        adicionarLinha(formulario, "Tipo Sanguíneo:", editTipoSang);
-        adicionarLinha(formulario, "Login:", editLogin);
-
-        JPanel cardMedico = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardMedico, "Especialidade:", editEspecialidade);
-        JPanel cardRecepcionista = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardRecepcionista, "Turno:", editTurno);
-        JPanel cardAdministrador = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(cardAdministrador, "Nível de Acesso:", editNivel);
-
-        editPainelEspecifico = new JPanel(new CardLayout());
-        editPainelEspecifico.add(new JPanel(), "Nenhum");
-        editPainelEspecifico.add(noTopo(cardMedico), "Médico");
-        editPainelEspecifico.add(noTopo(cardRecepcionista), "Recepcionista");
-        editPainelEspecifico.add(noTopo(cardAdministrador), "Administrador");
-
-        JPanel dados = new JPanel(new BorderLayout(0, 10));
-        dados.setBorder(BorderFactory.createTitledBorder("Dados Editáveis"));
-        dados.add(formulario, BorderLayout.NORTH);
-        dados.add(editPainelEspecifico, BorderLayout.CENTER);
-
-        botaoSalvar = new JButton("Salvar");
+        botaoSalvar = new JButton("Salvar Alterações");
+        UIConfig.customizarBotaoPrimario(botaoSalvar, LARGURA_BOTAO);
         botaoSalvar.addActionListener(e -> salvarEdicao());
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        rodape.add(botaoSalvar);
 
-        JPanel painel = new JPanel(new BorderLayout(0, 10));
-        painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        painel.add(busca, BorderLayout.NORTH);
-        painel.add(dados, BorderLayout.CENTER);
-        painel.add(rodape, BorderLayout.SOUTH);
+        JPanel formulario = UIConfig.criarPainelCard(new GridBagLayout());
+        adicionarLinhaForm(formulario, 0, "Nome completo:", editNome, null);
+        adicionarLinhaForm(formulario, 1, "Telefone:", editTelefone, null);
+        adicionarLinhaForm(formulario, 2, "Tipo sanguíneo:", editTipoSang, null);
+        adicionarLinhaForm(formulario, 3, "Login:", editLogin, null);
+
+        // último campo (conforme o tipo) com o botão Salvar ao lado
+        editPainelEspecifico = new JPanel(new CardLayout());
+        editPainelEspecifico.setOpaque(false);
+        JPanel vazio = new JPanel();
+        vazio.setOpaque(false);
+        editPainelEspecifico.add(vazio, "Nenhum");
+        editPainelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"Especialidade:"}, new JComponent[]{editEspecialidade}), "Médico");
+        editPainelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"Turno:"}, new JComponent[]{editTurno}), "Recepcionista");
+        editPainelEspecifico.add(criarLinhasEspecificas(
+                new String[]{"Nível de acesso:"}, new JComponent[]{editNivel}), "Administrador");
+
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = 4;
+        g.gridwidth = 2;
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        formulario.add(editPainelEspecifico, g);
+
+        g = new GridBagConstraints();
+        g.gridx = 2;
+        g.gridy = 4;
+        g.insets = new Insets(6, 8, 6, 8);
+        formulario.add(botaoSalvar, g);
+
+        JPanel norte = new JPanel(new BorderLayout(0, 8));
+        norte.setBackground(UITheme.COR_FUNDO);
+        norte.add(busca, BorderLayout.NORTH);
+        norte.add(formulario, BorderLayout.CENTER);
+
+        aba.add(norte, BorderLayout.NORTH);
 
         limparEdicao(); // estado inicial: campos desabilitados até buscar
-        return painel;
+        return aba;
     }
 
     private void buscarParaEdicao() {
         String texto = campoBuscaEditar.getText().trim();
         if (texto.isEmpty()) {
-            mostrarErro("Informe a matrícula ou o CPF.");
+            mostrarAviso("Informe a matrícula ou o CPF.");
             return;
         }
         Funcionario f = buscarFuncionario(texto);
         if (f == null) {
             limparEdicao();
-            mostrarErro("Funcionário não encontrado.");
+            mostrarAviso("Funcionário não encontrado.");
             return;
         }
 
         funcionarioEmEdicao = f;
-        editIdentificacao.setText(nomeDoTipo(f) + " - Matrícula " + f.getMatricula() + " - CPF " + f.getCpf());
+        editIdentificacao.setText(descricaoDoFuncionario(f));
         editNome.setText(f.getNome());
         editTelefone.setText(f.getTelefone());
         editLogin.setText(f.getLogin());
@@ -388,16 +422,16 @@ public class TelaAdministrador extends JFrame {
         if (nome.isEmpty() || telefone.isEmpty() || login.isEmpty()
                 || (funcionarioEmEdicao instanceof Medico && especialidade.isEmpty())
                 || (funcionarioEmEdicao instanceof Recepcionista && turno.isEmpty())) {
-            mostrarErro("Preencha todos os campos.");
+            mostrarAviso("Preencha todos os campos.");
             return;
         }
         if (temCaractereInvalido(nome, telefone, login, especialidade, turno)) {
-            mostrarErro("Não use ; nem | nos campos.");
+            mostrarAviso("Não use ; nem | nos campos.");
             return;
         }
         for (Funcionario outro : service.listarFuncionarios()) {
-            if (outro != funcionarioEmEdicao && login.equals(outro.getLogin())) {
-                mostrarErro("Esse login já é usado por outro funcionário.");
+            if (outro != null && outro != funcionarioEmEdicao && login.equals(outro.getLogin())) {
+                mostrarAviso("Esse login já é usado por outro funcionário.");
                 return;
             }
         }
@@ -406,18 +440,18 @@ public class TelaAdministrador extends JFrame {
             // senha e crm não são alterados por esta tela (o service os ignora)
             service.atualizarFuncionario(funcionarioEmEdicao.getMatricula(), nome, telefone, tipoSang,
                     login, null, null, especialidade, turno, nivelAcesso);
-            JOptionPane.showMessageDialog(this, "Dados atualizados.");
             limparEdicao();
             carregarTabela();
-        } catch (IllegalArgumentException e) {
-            mostrarErro(e.getMessage());
+            JOptionPane.showMessageDialog(this, "Dados atualizados com sucesso.");
+        } catch (Exception ex) {
+            mostrarErro(ex.getMessage());
         }
     }
 
     private void limparEdicao() {
         funcionarioEmEdicao = null;
         campoBuscaEditar.setText("");
-        editIdentificacao.setText(" ");
+        editIdentificacao.setText(TEXTO_SEM_FUNCIONARIO);
         editNome.setText("");
         editTelefone.setText("");
         editLogin.setText("");
@@ -441,65 +475,72 @@ public class TelaAdministrador extends JFrame {
     }
 
     private JPanel criarAbaRemocao() {
-        campoBuscaRemover = new JTextField(25);
-        JButton botaoBuscar = new JButton("Buscar");
+        JPanel aba = criarPainelAba();
+
+        campoBuscaRemover = UIConfig.criarCampo();
+        JButton botaoBuscar = new JButton("Buscar Funcionário");
+        UIConfig.customizarBotaoPrimario(botaoBuscar, LARGURA_BOTAO);
         botaoBuscar.addActionListener(e -> buscarParaRemocao());
         campoBuscaRemover.addActionListener(e -> buscarParaRemocao());
 
-        JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        busca.setBorder(BorderFactory.createEtchedBorder());
-        busca.add(new JLabel("Buscar funcionário por matrícula / CPF:"));
-        busca.add(campoBuscaRemover);
-        busca.add(botaoBuscar);
+        remStatus = criarValor();
+        JPanel busca = criarPainelBusca(campoBuscaRemover, botaoBuscar, remStatus);
 
-        remTipo = new JLabel(" ");
-        remMatricula = new JLabel(" ");
-        remCpf = new JLabel(" ");
-        remNome = new JLabel(" ");
-        remTelefone = new JLabel(" ");
-        remLogin = new JLabel(" ");
+        remTipo = criarValor();
+        remMatricula = criarValor();
+        remCpf = criarValor();
+        remNome = criarValor();
+        remTelefone = criarValor();
+        remLogin = criarValor();
 
-        JPanel dados = new JPanel(new GridLayout(0, 2, 10, 8));
-        adicionarLinha(dados, "Tipo:", remTipo);
-        adicionarLinha(dados, "Matrícula:", remMatricula);
-        adicionarLinha(dados, "CPF:", remCpf);
-        adicionarLinha(dados, "Nome:", remNome);
-        adicionarLinha(dados, "Telefone:", remTelefone);
-        adicionarLinha(dados, "Login:", remLogin);
+        JPanel dados = UIConfig.criarPainelCard(new GridBagLayout());
+        adicionarLinhaForm(dados, 0, "Tipo:", remTipo, null);
+        adicionarLinhaForm(dados, 1, "Matrícula:", remMatricula, null);
+        adicionarLinhaForm(dados, 2, "CPF:", remCpf, null);
+        adicionarLinhaForm(dados, 3, "Nome:", remNome, null);
+        adicionarLinhaForm(dados, 4, "Telefone:", remTelefone, null);
+        adicionarLinhaForm(dados, 5, "Login:", remLogin, null);
 
         JPanel moldura = new JPanel(new BorderLayout());
-        moldura.setBorder(BorderFactory.createTitledBorder("Funcionário encontrado"));
+        moldura.setBackground(UITheme.COR_FUNDO);
+        moldura.setBorder(BorderFactory.createTitledBorder("Dados do Funcionário"));
         moldura.add(dados, BorderLayout.NORTH);
 
-        botaoRemover = new JButton("Remover");
+        botaoRemover = new JButton("Remover Funcionário");
+        UIConfig.customizarBotaoPerigo(botaoRemover);
         botaoRemover.addActionListener(e -> removerFuncionario());
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        rodape.add(botaoRemover);
 
-        JPanel painel = new JPanel(new BorderLayout(0, 10));
-        painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        painel.add(busca, BorderLayout.NORTH);
-        painel.add(moldura, BorderLayout.CENTER);
-        painel.add(rodape, BorderLayout.SOUTH);
+        JPanel norte = new JPanel(new BorderLayout(0, 8));
+        norte.setBackground(UITheme.COR_FUNDO);
+        norte.add(busca, BorderLayout.NORTH);
+        norte.add(moldura, BorderLayout.CENTER);
+
+        JPanel sul = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        sul.setBackground(UITheme.COR_FUNDO);
+        sul.add(botaoRemover);
+
+        aba.add(norte, BorderLayout.NORTH);
+        aba.add(sul, BorderLayout.SOUTH);
 
         limparRemocao();
-        return painel;
+        return aba;
     }
 
     private void buscarParaRemocao() {
         String texto = campoBuscaRemover.getText().trim();
         if (texto.isEmpty()) {
-            mostrarErro("Informe a matrícula ou o CPF.");
+            mostrarAviso("Informe a matrícula ou o CPF.");
             return;
         }
         Funcionario f = buscarFuncionario(texto);
         if (f == null) {
             limparRemocao();
-            mostrarErro("Funcionário não encontrado.");
+            mostrarAviso("Funcionário não encontrado.");
             return;
         }
 
         funcionarioParaRemover = f;
+        remStatus.setText(descricaoDoFuncionario(f));
         remTipo.setText(nomeDoTipo(f));
         remMatricula.setText(f.getMatricula());
         remCpf.setText(f.getCpf());
@@ -523,17 +564,18 @@ public class TelaAdministrador extends JFrame {
 
         try {
             service.removerFuncionario(funcionarioParaRemover.getMatricula(), usuarioLogado);
-            JOptionPane.showMessageDialog(this, "Funcionário removido.");
             limparRemocao();
             carregarTabela();
-        } catch (SecurityException | IllegalArgumentException e) {
-            mostrarErro(e.getMessage());
+            JOptionPane.showMessageDialog(this, "Funcionário removido.");
+        } catch (Exception ex) {
+            mostrarErro(ex.getMessage());
         }
     }
 
     private void limparRemocao() {
         funcionarioParaRemover = null;
         campoBuscaRemover.setText("");
+        remStatus.setText(TEXTO_SEM_FUNCIONARIO);
         remTipo.setText(" ");
         remMatricula.setText(" ");
         remCpf.setText(" ");
@@ -543,11 +585,98 @@ public class TelaAdministrador extends JFrame {
         botaoRemover.setEnabled(false);
     }
 
-    //Procura o funcionário pela matrícula ou pelo CPF
+    // MÉTODOS AUXILIARES
+
+    // painel base de cada aba (mesmas bordas e cor da TelaRecepcionista)
+    private JPanel criarPainelAba() {
+        JPanel aba = new JPanel(new BorderLayout(UITheme.ABA_BORDER_HGAP, UITheme.ABA_BORDER_YGAP));
+        aba.setBackground(UITheme.COR_FUNDO);
+        aba.setBorder(BorderFactory.createEmptyBorder(UITheme.ABA_BORDER_TOP, UITheme.ABA_BORDER_LEFT,
+                UITheme.ABA_BORDER_BOTTOM, UITheme.ABA_BORDER_RIGHT));
+        return aba;
+    }
+
+    // card de busca no estilo da tela do médico:
+    // rótulo + campo + botão na primeira linha e o status em negrito embaixo
+    private JPanel criarPainelBusca(JTextField campo, JButton botao, JLabel status) {
+        JPanel painel = UIConfig.criarPainelCard(new GridBagLayout());
+        adicionarLinhaForm(painel, 0, "Matrícula ou CPF:", campo, botao);
+
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = 1;
+        g.gridwidth = 3;
+        g.anchor = GridBagConstraints.WEST;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.insets = new Insets(6, 8, 6, 8);
+        painel.add(status, g);
+        return painel;
+    }
+
+    // linha de formulário: rótulo com largura fixa, campo esticado e,
+    // se houver, um botão à direita (sem botão, o campo ocupa até o fim)
+    private void adicionarLinhaForm(JPanel painel, int linha, String rotulo,
+                                    JComponent campo, JComponent botao) {
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridy = linha;
+        g.insets = new Insets(6, 8, 6, 8);
+        g.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel label = UIConfig.criarLabel(rotulo);
+        label.setPreferredSize(new Dimension(LARGURA_ROTULO, label.getPreferredSize().height));
+        g.gridx = 0;
+        g.weightx = 0;
+        painel.add(label, g);
+
+        g.gridx = 1;
+        g.weightx = 1;
+        g.gridwidth = (botao == null) ? 2 : 1;
+        painel.add(campo, g);
+
+        if (botao != null) {
+            g.gridx = 2;
+            g.gridwidth = 1;
+            g.weightx = 0;
+            painel.add(botao, g);
+        }
+    }
+
+    // linhas (rótulo + campo) de um tipo de funcionário, sem fundo próprio
+    private JPanel criarLinhasEspecificas(String[] rotulos, JComponent[] campos) {
+        JPanel painel = new JPanel(new GridBagLayout());
+        painel.setOpaque(false);
+        for (int i = 0; i < rotulos.length; i++) {
+            adicionarLinhaForm(painel, i, rotulos[i], campos[i], null);
+        }
+        return painel;
+    }
+
+    private String descricaoDoFuncionario(Funcionario f) {
+        return "Funcionário carregado: " + nomeDoTipo(f) + " • " + f.getNome()
+                + " • Matrícula " + f.getMatricula() + " • CPF " + f.getCpf();
+    }
+
+    // Normaliza a busca para aceitar CPF com ou sem pontuação
+    private String normalizarBusca(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return texto.replaceAll("[^A-Za-z0-9]", "").toUpperCase();
+    }
+
+    // Procura o funcionário pela matrícula ou pelo CPF
     private Funcionario buscarFuncionario(String texto) {
+        String busca = normalizarBusca(texto);
+        if (busca.isEmpty()) {
+            return null;
+        }
         for (Funcionario f : service.listarFuncionarios()) {
-            if (texto.equals(f.getMatricula()) || texto.equals(f.getCpf())) {
-                return f;
+            if (f != null) {
+                String matricula = normalizarBusca(f.getMatricula());
+                String cpf = normalizarBusca(f.getCpf());
+                if (busca.equals(matricula) || busca.equals(cpf)) {
+                    return f;
+                }
             }
         }
         return null;
@@ -590,16 +719,23 @@ public class TelaAdministrador extends JFrame {
         combo.setSelectedItem(procurado);
     }
 
-    private void adicionarLinha(JPanel painel, String rotulo, JComponent campo) {
-        painel.add(new JLabel(rotulo));
-        painel.add(campo);
+    // campo de senha com o mesmo visual dos outros campos de texto
+    private JPasswordField criarCampoSenha() {
+        JTextField modelo = UIConfig.criarCampo();
+        JPasswordField senha = new JPasswordField();
+        senha.setFont(modelo.getFont());
+        senha.setBorder(modelo.getBorder());
+        senha.setBackground(modelo.getBackground());
+        senha.setForeground(modelo.getForeground());
+        senha.setCaretColor(modelo.getCaretColor());
+        return senha;
     }
 
-    //Evita que o painel estique para preencher a altura toda
-    private JPanel noTopo(JPanel painel) {
-        JPanel envolvente = new JPanel(new BorderLayout());
-        envolvente.add(painel, BorderLayout.NORTH);
-        return envolvente;
+    // label que mostra um valor (somente leitura), em negrito para se destacar do rótulo
+    private JLabel criarValor() {
+        JLabel valor = UIConfig.criarLabel(" ");
+        valor.setFont(valor.getFont().deriveFont(Font.BOLD));
+        return valor;
     }
 
     private void mostrarCard(JPanel painel, String nome) {
@@ -607,6 +743,10 @@ public class TelaAdministrador extends JFrame {
     }
 
     private void mostrarErro(String mensagem) {
-        JOptionPane.showMessageDialog(this, mensagem, "Erro", JOptionPane.ERROR_MESSAGE);
+        UIConfig.mostrarErro(this, mensagem);
+    }
+
+    private void mostrarAviso(String mensagem) {
+        UIConfig.mostrarAviso(this, mensagem);
     }
 }

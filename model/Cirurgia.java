@@ -50,7 +50,7 @@ public class Cirurgia {
             throw new IllegalStateException("Cirurgia precisa de autorização.");
         }
         if (status.equals("Concluida")) {
-            throw new IllegalStateException("Cirurgia já está concluida.");
+            throw new IllegalStateException("Cirurgia já concluida.");
         }
         if (banco == null) {
             throw new IllegalArgumentException("Banco de Sangue não informado.");
@@ -68,6 +68,7 @@ public class Cirurgia {
         }
         status = "Cancelada";
     }
+    
 
     public int getIdCirurgia() {return idCirurgia;}
 
@@ -107,4 +108,28 @@ public class Cirurgia {
     this.status = status;
 }
 
+public void atualizarDados(Medico medico, String dataHora,String tipoCirurgia, boolean emergencia,int bolsasSangueNecessarias) {
+    if (status.equals("Concluida") || status.equals("Não autorizada")) {
+        throw new IllegalStateException(
+                "Cirurgia concluída ou não autorizada não pode ser editada."
+        );
+    }
+
+    if (medico == null) {
+        throw new IllegalArgumentException("Médico é obrigatório.");
+    }
+
+    if (bolsasSangueNecessarias <= 0) {
+        throw new IllegalArgumentException(
+                "A quantidade de bolsas deve ser maior que zero."
+        );
+    }
+
+    this.medico = medico;
+    this.dataHora = dataHora;
+    this.tipoCirurgia = tipoCirurgia;
+    this.isEmergencia = emergencia;
+    this.bolsasSangueNecessarias = bolsasSangueNecessarias;
 }
+}
+
