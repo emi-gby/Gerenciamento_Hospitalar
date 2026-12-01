@@ -8,6 +8,7 @@ import model.*;
 import service.HospitalService;
 import ui.UIConfig;
 import ui.UITheme;
+import java.util.List;
 
 public class TelaRecepcionista extends JFrame {
 
@@ -121,13 +122,13 @@ public class TelaRecepcionista extends JFrame {
         form.add(txtConvenio);
 
         JButton btnSalvar = new JButton("Cadastrar Paciente");
-        UIConfig.customizarBotaoPrimario(btnSalvar, 50);
+        UIConfig.customizarBotaoPrimario(btnSalvar, 240);
 
         JTable tabela = new JTable(modeloPacientes);
         UIConfig.customizarTabela(tabela);
 
         JButton btnEditar = new JButton("Editar Paciente Selecionado");
-        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        UIConfig.customizarBotaoPrimario(btnEditar, 240);
         JButton btnCancelarEdicao = new JButton("Cancelar Edição");
         UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
         btnCancelarEdicao.setEnabled(false);
@@ -147,6 +148,20 @@ public class TelaRecepcionista extends JFrame {
         };
 
         btnSalvar.addActionListener(e -> {
+            String nome = txtNome.getText().trim();
+            String cpf = txtCpf.getText().trim();
+            String nasc = txtNasc.getText().trim();
+            String telefone = txtTelefone.getText().trim();
+            String tipoSang = cmbTipoSang.getSelectedItem() != null
+                    ? cmbTipoSang.getSelectedItem().toString().trim()
+                    : "";
+            String convenio = txtConvenio.getText().trim();
+            // Verifica se os campos de texto estão vazios, caso estejam, lança um aviso
+            if ((nome.isEmpty()) || (cpfPacienteEmEdicao == null && (cpf.isEmpty())) || nasc.isEmpty() ||
+                    telefone.isEmpty() || tipoSang.isEmpty()){
+                UIConfig.mostrarAviso(this, "Preencha todos os dados do paciente.");
+                return;
+            }
             try {
                 String mensagem;
                 if (cpfPacienteEmEdicao == null) {
@@ -210,7 +225,7 @@ public class TelaRecepcionista extends JFrame {
         norte.add(form, BorderLayout.CENTER);
         norte.add(btnSalvar, BorderLayout.SOUTH);
 
-        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         acoes.setBackground(UITheme.COR_FUNDO);
         acoes.add(btnEditar);
         acoes.add(btnCancelarEdicao);
@@ -240,13 +255,13 @@ public class TelaRecepcionista extends JFrame {
         form.add(txtMatMedico);
 
         JButton btnAgendar = new JButton("Agendar Consulta");
-        UIConfig.customizarBotaoPrimario(btnAgendar, 50);
+        UIConfig.customizarBotaoPrimario(btnAgendar, 180);
 
         JTable tabela = new JTable(modeloConsultas);
         UIConfig.customizarTabela(tabela);
 
         JButton btnEditar = new JButton("Editar Consulta Selecionada");
-        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        UIConfig.customizarBotaoPrimario(btnEditar, 240);
         JButton btnCancelarEdicao = new JButton("Cancelar Edição");
         UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
         btnCancelarEdicao.setEnabled(false);
@@ -330,6 +345,12 @@ public class TelaRecepcionista extends JFrame {
                 UIConfig.mostrarAviso(this,"Selecione uma consulta na tabela para cancelar.");
                 return;
             }
+            if (!UIConfig.confirmarAcaoBotaoPerigo(
+                    this,
+                    "Tem certeza que deseja cancelar esta consulta?",
+                    "Confirmar Cancelamento")) {
+                return;
+            }
             int idConsulta = (int) modeloConsultas.getValueAt(linha, 0);
             try {
                 hospitalService.cancelarConsulta(idConsulta);
@@ -343,7 +364,7 @@ public class TelaRecepcionista extends JFrame {
             }
         });
 
-        JPanel acoes = new JPanel(new GridLayout(1, 3, 10, 0));
+        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         acoes.setBackground(UITheme.COR_FUNDO);
         acoes.add(btnEditar);
         acoes.add(btnCancelarEdicao);
@@ -385,13 +406,13 @@ public class TelaRecepcionista extends JFrame {
         form.add(chkEmergencia);
 
         JButton btnSolicitar = new JButton("Solicitar Cirurgia");
-        UIConfig.customizarBotaoPrimario(btnSolicitar, 50);
+        UIConfig.customizarBotaoPrimario(btnSolicitar, 180);
 
         JTable tabela = new JTable(modeloCirurgias);
         UIConfig.customizarTabela(tabela);
 
         JButton btnEditar = new JButton("Editar Cirurgia Selecionada");
-        UIConfig.customizarBotaoPrimario(btnEditar, 40);
+        UIConfig.customizarBotaoPrimario(btnEditar, 240);
         JButton btnCancelarEdicao = new JButton("Cancelar Edição");
         UIConfig.customizarBotaoPerigo(btnCancelarEdicao);
         btnCancelarEdicao.setEnabled(false);
@@ -482,7 +503,7 @@ public class TelaRecepcionista extends JFrame {
         norte.add(form, BorderLayout.CENTER);
         norte.add(btnSolicitar, BorderLayout.SOUTH);
 
-        JPanel acoes = new JPanel(new GridLayout(1, 2, 10, 0));
+        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         acoes.setBackground(UITheme.COR_FUNDO);
         acoes.add(btnEditar);
         acoes.add(btnCancelarEdicao);
@@ -509,7 +530,7 @@ public class TelaRecepcionista extends JFrame {
         form.add(txtQtdBolsas);
 
         JButton btnRegistrarDoacao = new JButton("Registrar Doação");
-        UIConfig.customizarBotaoPrimario(btnRegistrarDoacao, 50);
+        UIConfig.customizarBotaoPrimario(btnRegistrarDoacao, 180);
         btnRegistrarDoacao.addActionListener(e -> {
             try {
                 String cpf = txtCpfDoador.getText().trim();
@@ -604,7 +625,9 @@ public class TelaRecepcionista extends JFrame {
 
     private void atualizarTabelaConsultas() {
         modeloConsultas.setRowCount(0);
-        for (Consulta c : hospitalService.listarConsultas()) {
+        List<Consulta> consultasList = hospitalService.listarConsultas();
+        UIConfig.ordenarPorPrioridade(consultasList, Consulta::getStatus);
+        for (Consulta c : consultasList) {
             if (c != null) {
                 String cpfPac = c.getPaciente() != null ? c.getPaciente().getCpf() : "";
                 String nomePac = c.getPaciente() != null ? c.getPaciente().getNome() : "";
@@ -625,7 +648,9 @@ public class TelaRecepcionista extends JFrame {
 
     private void atualizarTabelaCirurgias() {
         modeloCirurgias.setRowCount(0);
-        for (Cirurgia cir : hospitalService.listarCirurgias()) {
+        List<Cirurgia> cirurgiaList = hospitalService.listarCirurgias();
+        UIConfig.ordenarPorPrioridade(cirurgiaList, Cirurgia::getStatus);
+        for (Cirurgia cir : cirurgiaList) {
             if (cir != null) {
                 String nomePac = cir.getPaciente() != null ? cir.getPaciente().getNome() : "";
                 String nomeMed = cir.getMedico() != null ? cir.getMedico().getNome() : "";
