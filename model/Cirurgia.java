@@ -33,6 +33,9 @@ public class Cirurgia {
         if (status.equals("Concluida")) {
             throw new IllegalStateException("Cirurgia já concluida.");
         }
+        if (status.equals("Cancelada")) {
+            throw new IllegalStateException("Consulta cancelada não pode ser autorizada.");
+        }
 
         if(!banco.verificarDisponibilidade(paciente.getTipoSanguineo(), bolsasSangueNecessarias)) {
             status = "Não autorizada";
@@ -50,6 +53,9 @@ public class Cirurgia {
         }
         if (status.equals("Concluida")) {
             throw new IllegalStateException("Cirurgia já concluida.");
+        }
+        if (status.equals("Cancelada")) {
+            throw new IllegalStateException("Consulta cancelada não pode ser concluida.");
         }
         if (banco == null) {
             throw new IllegalArgumentException("Banco de Sangue não informado.");

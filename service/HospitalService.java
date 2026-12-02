@@ -286,6 +286,10 @@ public class HospitalService {
         if(medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
+        if(dataHora == null || dataHora.isBlank()) {
+            throw new IllegalArgumentException("Data precisa ser preenchida.");
+        }
+
         // Cria consulta
         Consulta consulta = new Consulta(proximoIdConsulta, dataHora, paciente, medico);
         proximoIdConsulta++;
@@ -328,6 +332,9 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
+        if(descricao == null || descricao.isBlank()) {
+            throw new IllegalArgumentException("Descrição precisa ser preenchida.");
+        }
         Prontuario prontuario = paciente.getProntuario();
         prontuario.adicionarRegistro(medico, descricao, prescricao);
         arquivoManager.salvarPacientes(pacientes);
@@ -339,6 +346,9 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
+        if(descricao == null || descricao.isBlank()) {
+            throw new IllegalArgumentException("Descrição precisa ser preenchida.");
+        }
         Prontuario prontuario = paciente.getProntuario();
         prontuario.adicionarRegistro(medico, descricao);
         arquivoManager.salvarPacientes(pacientes);
@@ -349,6 +359,9 @@ public class HospitalService {
         Paciente paciente = buscarPacientePorCpf(cpfPaciente);
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
+        }
+        if(alergia == null || alergia.isBlank()) {
+            throw new IllegalArgumentException("Alergia precisa ser preenchida.");
         }
         Prontuario prontuario = paciente.getProntuario();
         prontuario.adicionarAlergia(alergia);
@@ -381,6 +394,10 @@ public class HospitalService {
         if(medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
+        if(dataHora == null || dataHora.isBlank() || tipoCirurgia == null || tipoCirurgia.isBlank()) {
+            throw new IllegalArgumentException("Dados incompletos.");
+        }
+
 
         // Cria cirurgia
         Cirurgia cirurgia = new Cirurgia(proximoIdCirurgia, paciente, medico, dataHora, tipoCirurgia, isEmergencia, bolsasSangueNecessarias);
@@ -452,6 +469,10 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
+        if(nome == null || dataNascimento == null || telefone == null || tipoSanguineo == null
+        || nome.isBlank() || dataNascimento.isBlank() || telefone.isBlank() || tipoSanguineo.isBlank()) {
+            throw new IllegalArgumentException("Dados incompletos.");
+        }
         paciente.setNome(nome);
         paciente.setDataNascimento(dataNascimento);
         paciente.setTelefone(telefone);
@@ -477,6 +498,9 @@ public class HospitalService {
         if (medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
+        if(dataHora == null || dataHora.isBlank()) {
+            throw new IllegalArgumentException("Data não preenchida.");
+        }
         consultaEncontrada.atualizarDados(dataHora, medico);
         arquivoManager.salvarConsultas(consultas);
     }
@@ -500,6 +524,10 @@ public class HospitalService {
 
         if (medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
+        }
+
+        if(dataHora == null || dataHora.isBlank() || tipoCirurgia == null || tipoCirurgia.isBlank()) {
+            throw new IllegalArgumentException("Dados incompletos.");
         }
 
         cirurgiaEncontrada.atualizarDados(
