@@ -381,6 +381,9 @@ public class HospitalService {
         if(medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
+        if(dataHora == null ||tipoCirurgia == null) {
+            throw new IllegalArgumentException("Dados incompletos.");
+        }
 
         // Cria cirurgia
         Cirurgia cirurgia = new Cirurgia(proximoIdCirurgia, paciente, medico, dataHora, tipoCirurgia, isEmergencia, bolsasSangueNecessarias);
@@ -452,6 +455,9 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
+        if(nome == null || dataNascimento == null || telefone == null || tipoSanguineo == null) {
+            throw new IllegalArgumentException("Dados incompletos.");
+        }
         paciente.setNome(nome);
         paciente.setDataNascimento(dataNascimento);
         paciente.setTelefone(telefone);
@@ -477,6 +483,9 @@ public class HospitalService {
         if (medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
+        if(dataHora == null) {
+            throw new IllegalArgumentException("Data não preenchida.");
+        }
         consultaEncontrada.atualizarDados(dataHora, medico);
         arquivoManager.salvarConsultas(consultas);
     }
@@ -500,6 +509,10 @@ public class HospitalService {
 
         if (medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
+        }
+
+        if(dataHora == null ||tipoCirurgia == null) {
+            throw new IllegalArgumentException("Dados incompletos.");
         }
 
         cirurgiaEncontrada.atualizarDados(

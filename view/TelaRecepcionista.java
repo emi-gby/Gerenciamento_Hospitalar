@@ -479,8 +479,8 @@ public class TelaRecepcionista extends JFrame {
                 UIConfig.mostrarAviso(this, "Cirurgia não encontrada.");
                 return;
             }
-            if ("Concluida".equals(c.getStatus()) || "Não autorizada".equals(c.getStatus())) {
-                UIConfig.mostrarAviso(this,"Cirurgia concluída ou não autorizada não pode ser editada.");
+            if ("Concluida".equals(c.getStatus()) || "Não autorizada".equals(c.getStatus()) || "Cancelada".equals(c.getStatus())) {
+                UIConfig.mostrarAviso(this,"Cirurgia concluída, não autorizada ou cancelada não pode ser editada.");
                 return;
             }
             
