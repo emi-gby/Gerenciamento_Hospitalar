@@ -25,7 +25,7 @@ Nosso sistema foi feito pra desktop em Java, usando Swing para a implementação
 * Solicitar e editar cirurgias
 * Registrar doações e consultar o estoque do banco de sangue
 
-**Tecnologias**:
+## **Tecnologias**:
 * Java 17 ou superior (desenvolvido e testado com JDK 21)
 * Swing (interface gráfica)
 * Persistência em arquivos de texto (dados/)
