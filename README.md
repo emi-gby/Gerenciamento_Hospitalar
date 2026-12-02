@@ -105,6 +105,8 @@ java -cp bin Main)
 | Médico                  | Helena Vasconcelos  | helena.vasconcelos | med123   |
 | Recepcionista           | Antonio Recepção    | recep.teste        | rec123   |
 | Recepcionista           | Patrícia Duarte     | patricia.duarte    | rec123   |
+
+
 *ps: dados fictícios, usados apenas pra demonstração;*
 
 
