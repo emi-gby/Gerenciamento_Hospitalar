@@ -286,7 +286,7 @@ public class HospitalService {
         if(medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
-        if(dataHora == null) {
+        if(dataHora == null || dataHora.isBlank()) {
             throw new IllegalArgumentException("Data precisa ser preenchida.");
         }
 
@@ -332,7 +332,7 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
-        if(descricao == null) {
+        if(descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Descrição precisa ser preenchida.");
         }
         Prontuario prontuario = paciente.getProntuario();
@@ -346,7 +346,7 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
-        if(descricao == null) {
+        if(descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Descrição precisa ser preenchida.");
         }
         Prontuario prontuario = paciente.getProntuario();
@@ -360,7 +360,7 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
-        if(alergia == null) {
+        if(alergia == null || alergia.isBlank()) {
             throw new IllegalArgumentException("Alergia precisa ser preenchida.");
         }
         Prontuario prontuario = paciente.getProntuario();
@@ -394,7 +394,7 @@ public class HospitalService {
         if(medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
-        if(dataHora == null || tipoCirurgia == null) {
+        if(dataHora == null || dataHora.isBlank() || tipoCirurgia == null || tipoCirurgia.isBlank()) {
             throw new IllegalArgumentException("Dados incompletos.");
         }
 
@@ -469,7 +469,8 @@ public class HospitalService {
         if (paciente == null) {
             throw new IllegalArgumentException("Paciente não encontrado.");
         }
-        if(nome == null || dataNascimento == null || telefone == null || tipoSanguineo == null) {
+        if(nome == null || dataNascimento == null || telefone == null || tipoSanguineo == null
+        || nome.isBlank() || dataNascimento.isBlank() || telefone.isBlank() || tipoSanguineo.isBlank()) {
             throw new IllegalArgumentException("Dados incompletos.");
         }
         paciente.setNome(nome);
@@ -497,7 +498,7 @@ public class HospitalService {
         if (medico == null) {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
-        if(dataHora == null) {
+        if(dataHora == null || dataHora.isBlank()) {
             throw new IllegalArgumentException("Data não preenchida.");
         }
         consultaEncontrada.atualizarDados(dataHora, medico);
@@ -525,7 +526,7 @@ public class HospitalService {
             throw new IllegalArgumentException("Médico não encontrado.");
         }
 
-        if(dataHora == null ||tipoCirurgia == null) {
+        if(dataHora == null || dataHora.isBlank() || tipoCirurgia == null || tipoCirurgia.isBlank()) {
             throw new IllegalArgumentException("Dados incompletos.");
         }
 
